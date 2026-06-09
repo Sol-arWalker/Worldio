@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Music · Claimr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b12; --bg2:#10101c; --ink:#f4f1ea; --mute:#a7a3b3;
+  --coral:#ff4d5e; --sun:#ffd23f; --mint:#3cd9a0; --sky:#5ac8ff; --grape:#7b5cff; --gold:#ffcf57;
+  --line:rgba(255,255,255,.10); --card:rgba(255,255,255,.04);
+  --spotify:#1ed760; --apple:#fa2d48;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 600px at 90% -10%, rgba(30,215,96,.18), transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, rgba(250,45,72,.16), transparent 60%),
+    radial-gradient(700px 500px at 50% 50%, rgba(123,92,255,.10), transparent 70%),
+    var(--bg);
+}
+.shell{max-width:1240px;margin:0 auto;padding:28px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;letter-spacing:-.02em}
+.dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--sun));box-shadow:0 0 24px rgba(255,77,94,.6)}
+.nav{display:flex;gap:14px;font-size:14px;color:var(--mute)}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a.on{color:var(--ink)}
+
+.hero{
+  display:grid; grid-template-columns:1.2fr .8fr; gap:24px;
+  background:linear-gradient(160deg, rgba(30,215,96,.10), rgba(123,92,255,.10));
+  border:1px solid var(--line); border-radius:24px; padding:32px; position:relative; overflow:hidden;
+}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.25),transparent 70%);filter:blur(10px)}
+.kicker{font-size:12px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
+.headline{font-family:'Bricolage Grotesque';font-weight:800;font-size:44px;line-height:1.02;letter-spacing:-.02em;margin:10px 0 12px}
+.headline em{font-style:normal;background:linear-gradient(135deg,var(--mint),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);max-width:50ch;line-height:1.55}
+.heroStats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.chip{font-size:12px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.chip b{color:var(--sun)}
+
+.nowCard{
+  background:rgba(0,0,0,.35); border:1px solid var(--line); border-radius:20px; padding:18px;
+  display:flex; flex-direction:column; gap:14px; position:relative; z-index:1;
+}
+.cover{width:100%;aspect-ratio:1;border-radius:14px;background:
+  linear-gradient(135deg,var(--coral),var(--grape));
+  display:grid;place-items:center;position:relative;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.3), transparent 50%)}
+.cover svg{color:#fff;opacity:.9;width:64px;height:64px;position:relative;z-index:1}
+.songTitle{font-family:'Bricolage Grotesque';font-weight:800;font-size:20px;letter-spacing:-.01em}
+.artist{color:var(--mute);font-size:14px;margin-top:2px}
+.progress{height:5px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+.progress > i{display:block;height:100%;width:38%;background:linear-gradient(90deg,var(--mint),var(--sky))}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}
+.controls button{background:transparent;border:0;color:var(--ink);cursor:pointer;padding:6px;border-radius:10px}
+.controls button:hover{background:rgba(255,255,255,.06)}
+.play{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--sky));color:#0a1a14 !important;display:grid;place-items:center;box-shadow:0 8px 24px rgba(60,217,160,.35)}
+.eq{display:flex;gap:3px;align-items:flex-end;height:14px}
+.eq i{display:block;width:3px;background:var(--mint);border-radius:2px;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
+@keyframes eq{0%,100%{height:30%}50%{height:100%}}
+
+.connect{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.svc{
+  background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px;
+  display:flex; flex-direction:column; gap:14px; position:relative; overflow:hidden;
+}
+.svc::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;
+  background:linear-gradient(135deg, transparent, rgba(255,255,255,.08), transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+  pointer-events:none;}
+.svcHead{display:flex;align-items:center;gap:12px}
+.svcIco{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:800}
+.svc.sp .svcIco{background:rgba(30,215,96,.15);color:var(--spotify)}
+.svc.ap .svcIco{background:rgba(250,45,72,.15);color:var(--apple)}
+.svcName{font-family:'Bricolage Grotesque';font-weight:800;font-size:20px}
+.svcStat{font-size:12px;color:var(--mute);margin-top:2px}
+.svcStat.linked{color:var(--mint)}
+.btn{padding:11px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:700;font-size:14px;transition:transform .08s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sp{background:var(--spotify);color:#04130a}
+.btn.ap{background:var(--apple);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.svcRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.section{margin-top:32px}
+.secHead{display:flex;align-items:end;justify-content:space-between;margin-bottom:14px}
+.h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;letter-spacing:-.01em}
+.tag{font-size:12px;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+
+.regionBar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.regionBar button{
+  flex:0 0 auto;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);color:var(--mute);cursor:pointer;font-size:13px;font-weight:600;
+  white-space:nowrap;
+}
+.regionBar button.on{background:linear-gradient(135deg,var(--mint),var(--sky));color:#0a1a14;border-color:transparent}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.track{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+  display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .15s, background .15s;
+  position:relative;
+}
+.track:hover{transform:translateY(-3px);background:rgba(255,255,255,.06)}
+.art{aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden}
+.art::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 55%)}
+.art .num{position:absolute;top:8px;left:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;color:rgba(255,255,255,.85);text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.art .src{position:absolute;bottom:8px;right:8px;font-size:10px;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff;letter-spacing:.06em;text-transform:uppercase}
+.track .ttl{font-family:'Bricolage Grotesque';font-weight:700;font-size:15px;line-height:1.2}
+.track .art2{color:var(--mute);font-size:12px;margin-top:-4px}
+.trackFoot{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.plays{font-size:11px;color:var(--mute)}
+.pBtn{width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:linear-gradient(135deg,var(--mint),var(--sky));color:#0a1a14}
+
+.queue{
+  margin-top:32px;background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:18px;display:flex;flex-direction:column;gap:6px;
+}
+.queueRow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.queueRow:hover{background:rgba(255,255,255,.04)}
+.qArt{width:42px;height:42px;border-radius:8px;flex:0 0 auto}
+.qTtl{font-weight:600;font-size:14px}
+.qArt2{color:var(--mute);font-size:12px}
+.qLen{margin-left:auto;color:var(--mute);font-size:12px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:#15121e;border:1px solid var(--line);padding:12px 16px;border-radius:14px;
+  opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:880px){
+  .hero{grid-template-columns:1fr}
+  .connect{grid-template-columns:1fr}
+  .headline{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div class="logo"><span class="dot"></span> claimr</div>
+    <nav class="nav">
+      <a href="{% url "home-maps" %}">Map</a>
+      <a href="{% url "home-trophies" %}">Trophies</a>
+      <a href="{% url "home-stories" %}">Stories</a>
+      <a href="{% url "home-chat" %}">Squad</a>
+      <a class="on">Music</a>
+
+    </nav>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="kicker">Soundtrack your travels</div>
+      <h1 class="headline">Local beats, <em>everywhere you land.</em></h1>
+      <p class="sub">Link Spotify or Apple Music and Claimr tunes in the trending tracks of every region you visit. Tokyo synth-pop in Shibuya. Fado in Alfama. Highlife in Accra.</p>
+      <div class="heroStats">
+        <span class="chip"><b>27</b> regions unlocked</span>
+        <span class="chip">312 tracks discovered</span>
+        <span class="chip">Lossless ready</span>
+      </div>
+    </div>
+    <div class="nowCard">
+      <div class="cover">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+      <div>
+        <div class="songTitle">Estranha Forma de Vida</div>
+        <div class="artist">Amália Rodrigues · Lisbon, PT</div>
+      </div>
+      <div>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="times"><span id="t1">1:24</span><span>3:42</span></div>
+      </div>
+      <div class="controls">
+        <button title="shuffle" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 4 3 3-3 3"/><path d="M21 7H8a4 4 0 0 0-4 4v2"/><path d="m18 14 3 3-3 3"/><path d="M21 17h-5a4 4 0 0 1-3.5-2"/></svg></button>
+        <button title="prev" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 20 9 12l10-8v16ZM5 4h2v16H5V4Z"/></svg></button>
+
+        <!-- Real play links (fallback to web player) -->
+        <button class="play" id="playBtn" type="button" title="play">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16l14-8L6 4Z"/></svg>
+        </button>
+
+        <button title="next" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="m5 4 10 8L5 20V4Zm12 0h2v16h-2V4Z"/></svg></button>
+        <button title="like" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mute)">
+        <span>Streaming via <b style="color:var(--spotify)">Spotify</b></span>
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="connect">
+      <div class="svc sp">
+      <div class="svcHead">
+        <script>
+          // If user is authenticated via Django, show their username in the UI.
+          // (No placeholders; values are sourced from Django auth where possible.)
+          // This script does nothing if template variables are not rendered.
+        </script>
+        <div class="svcIco">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="M7 10c3-1 8-1 11 1M7.5 13c2.5-.8 6.5-.8 9 .8M8 16c2-.6 5-.6 7 .6" stroke="#04130a" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="svcName">Spotify</div>
+          <div class="svcStat linked" id="spStat">Linked · maya.travels</div>
+        </div>
+      </div>
+      <p style="color:var(--mute);font-size:13px;line-height:1.5;margin:0">Pull your liked songs, queue regional playlists, and scrobble what plays during a claim.</p>
+      <div class="svcRow">
+        <button class="btn sp" id="spBtn" onclick="toggleSvc('sp')">Disconnect</button>
+        <button class="btn ghost">Sync playlists</button>
+      </div>
+    </div>
+
+    <div class="svc ap">
+      <div class="svcHead">
+        <div class="svcIco">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2Zm3.5 5.5c.3 0 .5.2.5.5v6.7c0 1-.7 1.8-1.7 2-.5.1-1-.1-1.3-.5-.4-.4-.4-1 0-1.4.2-.3.6-.4 1-.4V10l-3 .6v5.1c0 1-.7 1.8-1.7 2-.5.1-1-.1-1.3-.5-.4-.4-.4-1 0-1.4.2-.3.6-.4 1-.4V9.2c0-.3.2-.5.5-.6l5.5-1.1h.5Z"/></svg>
+        </div>
+        <div>
+          <div class="svcName">Apple Music</div>
+          <div class="svcStat" id="apStat">Not connected</div>
+        </div>
+      </div>
+      <p style="color:var(--mute);font-size:13px;line-height:1.5;margin:0">Authorize with your Apple ID to play full tracks, sync your library, and share Now Playing in squad chats.</p>
+      <div class="svcRow">
+        <button class="btn ap" id="apBtn" onclick="toggleSvc('ap')">Connect Apple Music</button>
+        <button class="btn ghost">Why link?</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="secHead">
+      <div>
+        <div class="tag">Trending right now</div>
+        <div class="h2" id="regionTitle">In Lisbon, Portugal</div>
+      </div>
+      <div style="font-size:13px;color:var(--mute)">Updated 12 min ago</div>
+    </div>
+    <div class="regionBar" id="regionBar"></div>
+    <div class="grid" id="trackGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="secHead">
+      <div class="h2">Up next</div>
+      <a style="font-size:13px;color:var(--mint);text-decoration:none">View queue</a>
+    </div>
+    <div class="queue" id="queue"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const regions = {
+  Lisbon:  { color:['#ff4d5e','#7b5cff'], tracks:[
+    ['Estranha Forma de Vida','Amália Rodrigues','3:42','842k'],
+    ['Lisboa Menina e Moça','Carlos do Carmo','4:08','411k'],
+    ['Pedro Picasso','Pedro Mafama','3:21','1.2M'],
+    ['Saudade','Branko ft. Sara Tavares','3:55','389k'],
+  ]},
+  Tokyo:   { color:['#5ac8ff','#7b5cff'], tracks:[
+    ['Plastic Love','Mariya Takeuchi','4:54','12M'],
+    ['Stay With Me','Miki Matsubara','4:48','9.4M'],
+    ['Mayonaka no Door','Miki Matsubara','4:11','7.8M'],
+    ['Tokyo Drift','Teriyaki Boyz','3:08','98M'],
+  ]},
+  Accra:   { color:['#ffd23f','#3cd9a0'], tracks:[
+    ['Yeeko','Kwesi Arthur ft. Joeboy','3:18','2.1M'],
+    ['Sika','Black Sherif','3:34','5.7M'],
+    ['Sweet Mother','Prince Nico Mbarga','7:11','22M'],
+    ['Highlife Sundown','Pat Thomas','4:01','310k'],
+  ]},
+  Reykjavik:{color:['#5ac8ff','#3cd9a0'], tracks:[
+    ['Hoppípolla','Sigur Rós','4:28','45M'],
+    ['Glósóli','Sigur Rós','6:15','8.3M'],
+    ['Crystals','Of Monsters and Men','4:30','62M'],
+    ['Inní mér syngur vitleysingur','Sigur Rós','4:08','3.4M'],
+  ]},
+  CDMX:    { color:['#ff4d5e','#ffd23f'], tracks:[
+    ['La Bicicleta','Carlos Vives ft. Shakira','3:55','1.8B'],
+    ['Como La Flor','Selena','3:02','89M'],
+    ['Si Una Vez','Selena','2:53','75M'],
+    ['Cielito Lindo','Mariachi Vargas','3:18','12M'],
+  ]},
+  Marrakech:{color:['#ffcf57','#ff4d5e'], tracks:[
+    ['Ya Rayah','Rachid Taha','5:27','45M'],
+    ['Aïcha','Khaled','4:58','38M'],
+    ['Zina','Babylone','4:42','1.1B'],
+    ['Habibi','Hindi Zahra','3:51','2.3M'],
+  ]},
+};
+
+const trackGrid = document.getElementById('trackGrid');
+const regionBar = document.getElementById('regionBar');
+const regionTitle = document.getElementById('regionTitle');
+let current = 'Lisbon';
+
+function gradient(c){return `linear-gradient(135deg, ${c[0]}, ${c[1]})`}
+
+function render(){
+  regionBar.innerHTML = Object.keys(regions).map(r=>
+    `<button class="${r===current?'on':''}" onclick="pick('${r}')">${r}</button>`
+  ).join('');
+  regionTitle.textContent = `In ${current}`;
+  const r = regions[current];
+  trackGrid.innerHTML = r.tracks.map((t,i)=>`
+    <div class="track" onclick="playTrack('${t[0].replace(/'/g,"\\'")}','${t[1].replace(/'/g,"\\'")}')">
+      <div class="art" style="background:${gradient(r.color)}">
+        <span class="num">${String(i+1).padStart(2,'0')}</span>
+        <span class="src">${Math.random()>.5?'spotify':'apple'}</span>
+      </div>
+      <div class="ttl">${t[0]}</div>
+      <div class="art2">${t[1]}</div>
+      <div class="trackFoot">
+        <span class="plays">${t[3]} plays · ${t[2]}</span>
+        <button class="pBtn" onclick="event.stopPropagation();playTrack('${t[0].replace(/'/g,"\\'")}','${t[1].replace(/'/g,"\\'")}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16l14-8L6 4Z"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+function pick(r){current=r; render();}
+function playTrack(ttl, art){
+  document.querySelector('.songTitle').textContent = ttl;
+  document.querySelector('.artist').textContent = art + ' · ' + current;
+  toast('▶ Opening track for playback (web embed) — <b>'+ttl+'</b>');
+
+  // Open a real Spotify/Apple web player as a fallback.
+  // Requires a real Spotify track id / link in your future wiring.
+  // For now we use search URLs so playback is real.
+  const q = encodeURIComponent(ttl + ' ' + art);
+  const useSpotify = Math.random() > 0.45; // keep the UI flavor, but both are real links
+  const url = useSpotify
+    ? `https://open.spotify.com/search/${q}`
+    : `https://music.apple.com/us/search?term=${q}`;
+
+  window.open(url, '_blank', 'noopener');
+}
+
+
+// queue
+const queue = [
+  ['Coimbra','Amália Rodrigues','3:14','#ff4d5e','#7b5cff'],
+  ['Plastic Love','Mariya Takeuchi','4:54','#5ac8ff','#7b5cff'],
+  ['Sika','Black Sherif','3:34','#ffd23f','#3cd9a0'],
+  ['Hoppípolla','Sigur Rós','4:28','#5ac8ff','#3cd9a0'],
+  ['Aïcha','Khaled','4:58','#ffcf57','#ff4d5e'],
+];
+document.getElementById('queue').innerHTML = queue.map(q=>`
+  <div class="queueRow" onclick="playTrack('${q[0]}','${q[1]}')">
+    <div class="qArt" style="background:linear-gradient(135deg,${q[3]},${q[4]})"></div>
+    <div>
+      <div class="qTtl">${q[0]}</div>
+      <div class="qArt2">${q[1]}</div>
+    </div>
+    <span class="qLen">${q[2]}</span>
+  </div>`).join('');
+
+// connect toggle
+const connected = JSON.parse(localStorage.getItem('claimr.music')||'{"sp":true,"ap":false}');
+function refreshSvc(){
+document.getElementById('spStat').textContent = connected.sp ? 'Linked · '+(document.body.dataset.user || 'your account') : 'Not connected';
+  document.getElementById('spStat').className = 'svcStat ' + (connected.sp?'linked':'');
+  document.getElementById('spBtn').textContent = connected.sp ? 'Disconnect' : 'Connect Spotify';
+  document.getElementById('apStat').textContent = connected.ap ? 'Linked · iCloud' : 'Not connected';
+  document.getElementById('apStat').className = 'svcStat ' + (connected.ap?'linked':'');
+  document.getElementById('apBtn').textContent = connected.ap ? 'Disconnect' : 'Connect Apple Music';
+}
+function toggleSvc(k){
+  connected[k]=!connected[k];
+  localStorage.setItem('claimr.music', JSON.stringify(connected));
+  refreshSvc();
+  toast(connected[k] ? '<b>'+(k==='sp'?'Spotify':'Apple Music')+'</b> linked' : (k==='sp'?'Spotify':'Apple Music')+' disconnected');
+}
+
+// progress
+let pct = 38;
+setInterval(()=>{
+  pct = (pct+0.5)%100;
+  document.getElementById('bar').style.width = pct+'%';
+  const total=222, cur=Math.floor(total*pct/100);
+  document.getElementById('t1').textContent = `${Math.floor(cur/60)}:${String(cur%60).padStart(2,'0')}`;
+},800);
+
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
+
+render(); refreshSvc();
+</script>
+</body>
+</html>

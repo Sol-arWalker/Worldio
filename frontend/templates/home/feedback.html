@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Feedback — Claimr</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0e0a1f;
+  --bg2:#160c2a;
+  --ink:#fff;
+  --mute:#b9b3d6;
+  --line:rgba(255,255,255,.10);
+
+  --coral:#ff4d5e;
+  --sun:#ffd23f;
+  --mint:#3cd9a0;
+  --sky:#5ac8ff;
+  --grape:#7b5cff;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  color:var(--ink);
+  background:var(--bg);
+  font-family:Inter,sans-serif;
+}
+
+body{
+  background:
+  radial-gradient(900px 500px at 90% -10%, rgba(255,210,63,.15), transparent 60%),
+  radial-gradient(800px 600px at -10% 20%, rgba(123,92,255,.22), transparent 60%),
+  radial-gradient(700px 500px at 50% 110%, rgba(60,217,160,.15), transparent 60%),
+  linear-gradient(180deg,var(--bg),var(--bg2));
+}
+
+.wrap{
+  max-width:1240px;
+  margin:auto;
+  padding:28px 22px 80px;
+}
+
+header.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:white;
+  text-decoration:none;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:22px;
+  font-weight:800;
+}
+
+.logo .dot{
+  width:28px;
+  height:28px;
+  border-radius:9px;
+  background:conic-gradient(from 200deg,var(--coral),var(--sun),var(--mint),var(--sky),var(--grape),var(--coral));
+  box-shadow:0 8px 24px rgba(255,77,94,.4);
+}
+
+nav a{
+  color:var(--mute);
+  text-decoration:none;
+  margin-left:18px;
+  font-weight:600;
+  font-size:14px;
+}
+
+nav a:hover,
+nav a.active{
+  color:white;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:1.2fr .9fr;
+  gap:24px;
+  align-items:end;
+
+  padding:28px;
+
+  border-radius:24px;
+  border:1px solid var(--line);
+
+  background:
+  linear-gradient(
+  135deg,
+  rgba(255,210,63,.08),
+  rgba(123,92,255,.08)
+  );
+
+  position:relative;
+  overflow:hidden;
+  margin-bottom:32px;
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+
+  width:380px;
+  height:380px;
+
+  right:-80px;
+  bottom:-120px;
+
+  border-radius:50%;
+
+  background:
+  radial-gradient(
+  closest-side,
+  rgba(255,210,63,.35),
+  transparent 70%
+  );
+
+  filter:blur(10px);
+}
+
+.kicker{
+  color:var(--sun);
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.18em;
+}
+
+h1{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:58px;
+  line-height:.95;
+  letter-spacing:-.03em;
+  margin:12px 0;
+}
+
+h1 em{
+  font-style:normal;
+
+  background:
+  linear-gradient(
+  90deg,
+  var(--sun),
+  var(--coral),
+  var(--grape)
+  );
+
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.lede{
+  color:var(--mute);
+  max-width:560px;
+  line-height:1.6;
+}
+
+.stats{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.stat{
+  min-width:140px;
+  padding:14px 16px;
+  border-radius:16px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.06);
+}
+
+.stat b{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:28px;
+}
+
+.stat span{
+  display:block;
+  color:var(--mute);
+  margin-top:4px;
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.section-title{
+  display:flex;
+  gap:12px;
+  align-items:baseline;
+  margin:36px 4px 16px;
+}
+
+.section-title h2{
+  margin:0;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:26px;
+}
+
+.section-title span{
+  color:var(--mute);
+  font-size:13px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+}
+
+.card{
+  border-radius:22px;
+  border:1px solid var(--line);
+
+  background:
+  linear-gradient(
+  180deg,
+  rgba(255,255,255,.05),
+  rgba(255,255,255,.02)
+  );
+
+  transition:.25s;
+}
+
+.card:hover{
+  transform:translateY(-4px);
+
+  border-color:rgba(255,255,255,.22);
+
+  box-shadow:
+  0 30px 60px -30px rgba(0,0,0,.6);
+}
+
+.meta{
+  padding:24px;
+}
+
+.region{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:22px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+
+.engrave{
+  padding:14px;
+  border-radius:14px;
+
+  background:rgba(255,210,63,.06);
+
+  border:1px dashed rgba(255,210,63,.35);
+
+  color:#ffe7a8;
+  line-height:1.6;
+}
+
+.feedback-form{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.feedback-form input,
+.feedback-form select,
+.feedback-form textarea{
+  width:100%;
+  padding:16px;
+  border-radius:16px;
+
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+
+  color:white;
+  font-size:15px;
+}
+
+.feedback-form textarea{
+  resize:vertical;
+}
+
+.feedback-form button{
+  padding:16px;
+
+  border:none;
+  border-radius:16px;
+
+  cursor:pointer;
+
+  font-weight:800;
+
+  background:
+  linear-gradient(
+  135deg,
+  var(--sun),
+  var(--coral)
+  );
+
+  color:#1c1132;
+}
+
+.feedback-form button:hover{
+  transform:translateY(-2px);
+}
+
+.foot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:18px;
+}
+
+.vote-btn{
+  border:none;
+  padding:10px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:700;
+
+  background:
+  linear-gradient(
+  135deg,
+  var(--grape),
+  var(--coral)
+  );
+
+  color:white;
+}
+
+.vote-btn:disabled{
+  opacity:.7;
+  cursor:not-allowed;
+}
+
+.status{
+  display:inline-block;
+  margin-top:16px;
+  padding:8px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.planning{
+  background:var(--grape);
+}
+
+.progress{
+  background:var(--coral);
+}
+
+.testing{
+  background:var(--sky);
+  color:black;
+}
+
+.released{
+  background:var(--mint);
+  color:black;
+}
+
+.quote{
+  text-align:center;
+  margin-top:70px;
+  color:var(--mute);
+  font-size:20px;
+  font-style:italic;
+}
+
+.success{
+  display:none;
+  margin-top:16px;
+  padding:14px;
+  border-radius:14px;
+  background:rgba(60,217,160,.15);
+  border:1px solid rgba(60,217,160,.3);
+  color:#aef5d4;
+}
+
+@media(max-width:900px){
+
+.hero{
+  grid-template-columns:1fr;
+}
+
+.stats{
+  justify-content:flex-start;
+}
+
+.grid{
+  grid-template-columns:1fr;
+}
+
+h1{
+  font-size:42px;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header class="top">
+
+<a href="{% url "home-home" %}" class="logo">
+<span class="dot"></span>
+Claimr
+</a>
+
+<nav>
+<a href="{% url "home-maps" %}">Map</a>
+<a href="{% url "home-stories" %}">Stories</a>
+<a href="{% url "home-avatars" %}">Avatar</a>
+<a href="{% url "home-trophies" %}">Trophies</a>
+<a href="/home/feedback" class="active">Feedback</a>
+</nav>
+
+
+</header>
+
+<section class="hero">
+
+<div>
+
+<div class="kicker">
+✦ Community Feedback
+</div>
+
+<h1>
+Help shape the
+<br>
+<em>future of Claimr.</em>
+</h1>
+
+<p class="lede">
+Every suggestion helps improve Claimr.
+Tell us what you love, what could be better,
+and what adventures you'd like to see next.
+</p>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<b>2,431</b>
+<span>Feedback Received</span>
+</div>
+
+<div class="stat">
+<b>87</b>
+<span>Features Shipped</span>
+</div>
+
+<div class="stat">
+<b>14,902</b>
+<span>Community Votes</span>
+</div>
+
+</div>
+
+</section>
+
+<div class="section-title">
+<h2>Your Voice Matters</h2>
+<span>Built together</span>
+</div>
+
+<div class="card">
+<div class="meta">
+
+<div class="engrave">
+Many of Claimr's best ideas begin with community suggestions.
+Every piece of feedback is reviewed and helps guide future improvements.
+</div>
+
+</div>
+</div>
+
+<div class="section-title">
+<h2>Submit Feedback</h2>
+<span>Tell us anything</span>
+</div>
+
+<div class="card">
+<div class="meta">
+
+<form id="feedbackForm" class="feedback-form">
+
+<input
+id="title"
+type="text"
+placeholder="Feedback title"
+required>
+
+<select id="category">
+
+<option>💡 Feature Idea</option>
+<option>🐛 Bug Report</option>
+<option>🎮 Gameplay</option>
+<option>🎨 Design</option>
+<option>🛡 Security</option>
+<option>⚡ Performance</option>
+<option>🌍 Maps & Regions</option>
+
+</select>
+
+<textarea
+id="message"
+rows="8"
+placeholder="Tell us how we can improve..."
+required></textarea>
+
+<button type="submit">
+Send Feedback →
+</button>
+
+<div class="success" id="successMessage">
+✓ Thank you for helping improve Claimr.
+</div>
+
+</form>
+
+</div>
+</div>
+
+<div class="section-title">
+<h2>Most Requested</h2>
+<span>Community favourites</span>
+</div>
+
+<div class="grid">
+
+<article class="card">
+<div class="meta">
+<div class="region">🛰 Offline Region Claiming</div>
+
+<div class="engrave">
+Claim territories even while travelling without signal.
+</div>
+
+<div class="foot">
+<span>742 votes</span>
+
+<button class="vote-btn">
+Vote (<span class="votes">742</span>)
+</button>
+</div>
+</div>
+</article>
+
+<article class="card">
+<div class="meta">
+<div class="region">🏆 Team Trophies</div>
+
+<div class="engrave">
+Earn and display trophies together with your team.
+</div>
+
+<div class="foot">
+<span>514 votes</span>
+
+<button class="vote-btn">
+Vote (<span class="votes">514</span>)
+</button>
+</div>
+</div>
+</article>
+
+<article class="card">
+<div class="meta">
+<div class="region">🎭 Avatar Emotes</div>
+
+<div class="engrave">
+Express yourself while standing proudly on claimed regions.
+</div>
+
+<div class="foot">
+<span>489 votes</span>
+
+<button class="vote-btn">
+Vote (<span class="votes">489</span>)
+</button>
+</div>
+</div>
+</article>
+
+<article class="card">
+<div class="meta">
+<div class="region">🎵 Spotify Travel Playlists</div>
+
+<div class="engrave">
+Create region soundtracks and shared travel playlists.
+</div>
+
+<div class="foot">
+<span>401 votes</span>
+
+<button class="vote-btn">
+Vote (<span class="votes">401</span>)
+</button>
+</div>
+</div>
+</article>
+
+</div>
+
+<div class="section-title">
+<h2>Roadmap</h2>
+<span>What we're building</span>
+</div>
+
+<div class="grid">
+
+<article class="card">
+<div class="meta">
+<div class="region">🎭 Avatar Emotes</div>
+<div class="engrave">
+Express yourself while claiming regions.
+</div>
+<div class="status planning">Planning</div>
+</div>
+</article>
+
+<article class="card">
+<div class="meta">
+<div class="region">🔒 Encrypted Team Chat</div>
+<div class="engrave">
+Private communication for teams and families.
+</div>
+<div class="status progress">In Progress</div>
+</div>
+</article>
+
+<article class="card">
+<div class="meta">
+<div class="region">📈 Friend Leaderboards</div>
+<div class="engrave">
+Compete with people you know and trust.
+</div>
+<div class="status testing">Testing</div>
+</div>
+</article>
+
+<article class="card">
+<div class="meta">
+<div class="region">🎵 Spotify Travel Playlists</div>
+<div class="engrave">
+Bring music into every adventure.
+</div>
+<div class="status released">Released</div>
+</div>
+</article>
+
+</div>
+
+<section class="hero" style="margin-top:40px;">
+
+<div>
+
+<div class="kicker">
+🤝 Community First
+</div>
+
+<h1>
+Built with
+<em>your ideas.</em>
+</h1>
+
+<p class="lede">
+Claimr grows through feedback from explorers,
+travellers, creators and adventurers around the world.
+The next great feature could come from you.
+</p>
+
+</div>
+
+</section>
+
+<div class="quote">
+"The next great adventure starts with a great idea."
+</div>
+
+</div>
+
+<script>
+
+// Feedback Form
+
+document.getElementById("feedbackForm")
+.addEventListener("submit", function(e){
+
+e.preventDefault();
+
+document.getElementById("successMessage")
+.style.display = "block";
+
+this.reset();
+
+setTimeout(() => {
+document.getElementById("successMessage")
+.style.display = "none";
+}, 4000);
+
+});
+
+// Voting
+
+document.querySelectorAll(".vote-btn")
+.forEach(button => {
+
+button.addEventListener("click", function(){
+
+const votes =
+this.querySelector(".votes");
+
+votes.textContent =
+parseInt(votes.textContent) + 1;
+
+this.disabled = true;
+this.innerHTML = "✓ Voted";
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

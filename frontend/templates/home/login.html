@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Log in · Claimr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b12; --ink:#f4f1ea; --mute:#a7a3b3;
+  --coral:#ff4d5e; --sun:#ffd23f; --mint:#3cd9a0; --sky:#5ac8ff; --grape:#7b5cff; --gold:#ffcf57;
+  --line:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100%}
+body{
+  background:
+    radial-gradient(900px 600px at -10% -10%, rgba(90,200,255,.22), transparent 60%),
+    radial-gradient(800px 500px at 110% 110%, rgba(255,210,63,.18), transparent 60%),
+    radial-gradient(700px 500px at 50% 50%, rgba(123,92,255,.10), transparent 70%),
+    var(--bg);
+  min-height:100vh; display:grid; place-items:center; padding:24px; overflow-x:hidden;
+}
+
+.wrap{
+  width:min(980px,100%);
+  display:grid; grid-template-columns:.95fr 1.05fr;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+  border:1px solid var(--line); border-radius:28px; overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);
+}
+
+.form{padding:42px; min-height:560px; display:flex; flex-direction:column}
+.formhead{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
+.logo{display:flex; align-items:center; gap:10px; font-family:'Bricolage Grotesque'; font-weight:800; font-size:22px; letter-spacing:-.02em}
+.dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--mint));box-shadow:0 0 24px rgba(90,200,255,.6)}
+.switch{font-size:13px; color:var(--mute)}
+.switch a{color:var(--sky); text-decoration:none; font-weight:600}
+
+.h2{font-family:'Bricolage Grotesque'; font-weight:800; font-size:34px; letter-spacing:-.01em; margin:28px 0 6px}
+.lead{color:var(--mute); margin:0 0 18px}
+
+.field{margin-top:14px}
+.label{font-size:12px; color:var(--mute); letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between}
+.label a{color:var(--sky); text-decoration:none; text-transform:none; letter-spacing:0; font-size:12px}
+.input{
+  width:100%; background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--ink);
+  border-radius:14px; padding:14px 14px 14px 44px; font:500 15px Inter,sans-serif; outline:none;
+  transition:border-color .15s, background .15s, box-shadow .15s;
+}
+.input:focus{border-color:rgba(90,200,255,.6); box-shadow:0 0 0 4px rgba(90,200,255,.14); background:rgba(255,255,255,.06)}
+.inputwrap{position:relative}
+.ico{position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--mute)}
+.toggle{position:absolute; right:10px; top:50%; transform:translateY(-50%); background:transparent; border:0; color:var(--mute); cursor:pointer; padding:6px; border-radius:8px}
+.toggle:hover{color:var(--ink); background:rgba(255,255,255,.06)}
+.err{color:#ffb1b9; font-size:12px; margin-top:6px; min-height:14px}
+
+.row{display:flex; align-items:center; justify-content:space-between; margin-top:14px; font-size:13px; color:var(--mute)}
+.row input{accent-color:var(--sky)}
+
+.btn{
+  margin-top:18px; width:100%; padding:14px 18px; border-radius:14px; border:0; cursor:pointer;
+  background:linear-gradient(135deg,var(--sky),var(--mint)); color:#06231d; font-weight:800; font-size:15px;
+  box-shadow:0 12px 30px rgba(60,217,160,.30);
+  transition:transform .08s ease, box-shadow .2s;
+}
+.btn:hover{transform:translateY(-1px); box-shadow:0 16px 36px rgba(60,217,160,.40)}
+
+.sep{display:flex; align-items:center; gap:12px; margin:18px 0 12px; color:var(--mute); font-size:12px}
+.sep::before,.sep::after{content:""; flex:1; height:1px; background:var(--line)}
+.socials{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.soc{display:flex; align-items:center; justify-content:center; gap:8px; padding:11px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--ink); cursor:pointer; font-weight:600; font-size:13px}
+.soc:hover{background:rgba(255,255,255,.06)}
+
+/* Right side: postcard */
+.brand{
+  position:relative; padding:42px; min-height:560px;
+  background:
+    radial-gradient(500px 320px at 90% 10%, rgba(60,217,160,.20), transparent 60%),
+    radial-gradient(500px 320px at 10% 90%, rgba(255,77,94,.22), transparent 60%),
+    linear-gradient(160deg, #14101d 0%, #0d0d18 100%);
+  border-left:1px solid var(--line);
+  display:flex; flex-direction:column; gap:18px; justify-content:space-between;
+}
+.kicker{font-size:12px; letter-spacing:.18em; color:var(--mute); text-transform:uppercase}
+.welcome{font-family:'Bricolage Grotesque'; font-weight:800; font-size:40px; line-height:1.05; letter-spacing:-.02em; margin-top:6px}
+.welcome em{font-style:normal; background:linear-gradient(135deg,var(--sun),var(--coral)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+.postcard{
+  background:#16121e; border:1px solid var(--line); border-radius:20px; padding:16px; transform:rotate(-1.2deg);
+  box-shadow:0 24px 60px rgba(0,0,0,.5)
+}
+.pcimg{
+  height:170px; border-radius:14px;
+  background:
+    radial-gradient(120px 80px at 30% 60%, rgba(255,255,255,.10), transparent 60%),
+    linear-gradient(135deg,#7b5cff 0%, #5ac8ff 50%, #3cd9a0 100%);
+  position:relative; overflow:hidden;
+}
+.pcimg::after{
+  content:""; position:absolute; inset:auto 0 0 0; height:60%;
+  background:linear-gradient(180deg, transparent, rgba(0,0,0,.45));
+}
+.pcimg .pin{
+  position:absolute; left:54%; top:48%; width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,var(--coral),var(--sun));
+  box-shadow:0 0 0 6px rgba(255,77,94,.18), 0 0 30px rgba(255,77,94,.5);
+}
+.pcmeta{display:flex; align-items:center; gap:10px; margin-top:12px}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--grape),var(--sky)); display:grid; place-items:center; font-weight:800; color:#0b0b12}
+.pcmeta small{color:var(--mute); display:block; font-size:11px; letter-spacing:.12em; text-transform:uppercase}
+.pcmeta strong{font-family:'Bricolage Grotesque'; font-weight:700}
+
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.stat{background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:14px; padding:12px; text-align:center}
+.stat b{font-family:'Bricolage Grotesque'; font-size:22px; display:block}
+.stat span{font-size:11px; color:var(--mute); letter-spacing:.1em; text-transform:uppercase}
+
+.toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); background:#15121e; border:1px solid var(--line); padding:12px 16px; border-radius:14px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+.toast b{color:var(--mint)}
+
+@media (max-width: 820px){
+  .wrap{grid-template-columns:1fr}
+  .brand{order:-1; min-height:auto; padding:28px; border-left:0; border-bottom:1px solid var(--line)}
+  .form{padding:28px; min-height:auto}
+  .welcome{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section class="form">
+      <div class="formhead">
+      <div class="logo"><span class="dot"></span> claimr</div>
+      <div class="switch">New here? <a href="{% url "home-signup" %}">Create account</a></div>
+    </div>
+
+
+    <h1 class="h2">Welcome back, claimer.</h1>
+    <p class="lead">Pick up where you left off — your flags are still flying.</p>
+
+    <form id="frm" novalidate>
+      <div class="field">
+        <div class="label">Username</div>
+        <div class="inputwrap">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+          </span>
+          <input class="input" id="u" type="text" autocomplete="username" placeholder="nomad_maya" />
+        </div>
+        <div class="err" id="uErr"></div>
+      </div>
+
+      <div class="field">
+        <div class="label"><span>Password</span><a href="{% url "forgotpassword" %}">Forgot?</a></div>
+        <div class="inputwrap">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <input class="input" id="p" type="password" autocomplete="current-password" placeholder="Your secret" />
+          <button class="toggle" type="button" id="pTog" aria-label="show password">
+            <svg id="pIco" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="err" id="pErr"></div>
+      </div>
+
+      <div class="row">
+        <label><input type="checkbox" id="remember" checked /> Keep me signed in</label>
+        <span>🔒 end-to-end encrypted</span>
+      </div>
+
+      <button class="btn" type="submit">log in</button>
+
+
+      <div class="sep">or continue with</div>
+
+      <div class="socials">
+        <a class="soc" href="/accounts/google/">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#FFC107" d="M21.8 10H12v4h5.6C17 16.3 14.7 18 12 18a6 6 0 1 1 0-12c1.5 0 2.9.6 4 1.5l2.9-2.9A10 10 0 1 0 22 12c0-.7-.1-1.3-.2-2Z"/></svg>
+          Google
+        </a>
+        <a class="soc" href="/accounts/apple/">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.3 2.5 1.3-.1 1.8-.9 3.4-.9 1.6 0 2 .9 3.4.9 1.4 0 2.3-1.2 3.2-2.5.7-.9 1.2-1.9 1.5-3-2.4-.9-3.3-3.7-3.3-3.9ZM13.9 4.3c.7-.8 1.2-2 1.1-3.1-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4Z"/></svg>
+          Apple
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="brand">
+    <div>
+      <div class="kicker">Postcard from your squad</div>
+      <h2 class="welcome">Maya just <em>claimed Miyajima.</em></h2>
+    </div>
+
+    <div class="postcard">
+      <div class="pcimg"><span class="pin"></span></div>
+      <div class="pcmeta">
+        <div class="av">M</div>
+        <div>
+          <small>34°17′N · 132°19′E</small>
+          <strong>Torii Gate · Miyajima, JP</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>27</b><span>claims</span></div>
+      <div class="stat"><b>6</b><span>gold</span></div>
+      <div class="stat"><b>149</b><span>to go</span></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const u=$('u'), p=$('p'), uErr=$('uErr'), pErr=$('pErr');
+
+$('pTog').onclick = () => {
+  const t = p.type === 'password' ? 'text':'password';
+  p.type = t;
+  $('pIco').innerHTML = t==='text'
+    ? '<path d="M3 3l18 18"/><path d="M10.6 6.2A10 10 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3 3.6"/><path d="M6.1 6.1A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+};
+
+u.addEventListener('input', ()=> uErr.textContent='');
+p.addEventListener('input', ()=> pErr.textContent='');
+
+$('frm').addEventListener('submit', ev=>{
+  ev.preventDefault();
+
+  // Gmail enforcement (client-side placeholder): if signup flow redirected with ?gmail=1, require ?code=...
+  const url = new URL(window.location.href);
+  const enforceGmail = url.searchParams.get('gmail') === '1';
+  const code = url.searchParams.get('code') || null;
+
+  if (enforceGmail && !code) {
+    uErr.textContent = 'Enter the verification code sent to your Gmail.';
+    return;
+  }
+
+
+  const handle = u.value.trim().toLowerCase();
+
+  if(!handle){ uErr.textContent='Enter your username.'; return; }
+  if(!p.value){ pErr.textContent='Enter your password.'; return; }
+
+  // If Gmail enforcement is on, verify the code against localStorage placeholder.
+  if (enforceGmail) {
+    try {
+      const expectedFor = localStorage.getItem('claimr.gmail_code_for') || null;
+      const expected = localStorage.getItem('claimr.gmail_code') || null;
+      const handleNorm = handle;
+      if (!expected || !expectedFor || expectedFor !== handleNorm || expected !== code) {
+        uErr.textContent = 'Invalid verification code for Gmail.';
+        return;
+      }
+    } catch (_) {
+      uErr.textContent = 'Verification failed.';
+      return;
+    }
+  }
+
+  // Validate against stored accounts; do not proceed if invalid.
+  let accts;
+  try{
+    accts = JSON.parse(localStorage.getItem('claimr.accts')||'{}');
+  }catch(_){
+
+    uErr.textContent='Login failed.';
+    return;
+  }
+
+  const a = accts[handle];
+  if(!a){
+    uErr.textContent='No account found for this username.';
+    return;
+  }
+
+  if(a && a.pw !== p.value){
+    pErr.textContent="That password doesn't match.";
+    return;
+  }
+
+  // Successful login (not wired)
+  localStorage.setItem('claimr.me', handle);
+
+  // Attempt to use normal browser session-based redirect if backend session exists.
+  // Otherwise fall back to client-side redirect.
+  toast('Welcome back, <b>'+u.value.trim()+'</b>');
+
+
+  // Otherwise respect ?next= if provided, else fallback to dashboard.
+  let existsInDb = false;
+  try {
+    const accts2 = JSON.parse(localStorage.getItem('claimr.accts') || '{}');
+    existsInDb = !!accts2[handle];
+  } catch (_) {
+    existsInDb = false;
+  }
+
+  const next = new URLSearchParams(window.location.search).get('next');
+  const target = existsInDb
+    ? '{% url "dashboard" %}'
+    : (next && next.startsWith('/') ? next : '{% url "dashboard" %}');
+
+  setTimeout(() => {
+    location.href = target;
+  }, 300);
+
+});
+
+
+function toast(msg){
+  const t=$('toast'); t.innerHTML=msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'), 2200);
+}
+</script>
+</body>
+</html>

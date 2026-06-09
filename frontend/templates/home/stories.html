@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Claimr — Stories from your crew</title>
+<meta name="description" content="Watch friends' on-the-ground stories from the regions they just claimed. Tap to skip, hold to pause, react with one tap." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1530;
+    --paper:#fff8ee;
+    --coral:#ff4d5e;
+    --sun:#ffd23f;
+    --mint:#3cd9a0;
+    --sky:#5ac8ff;
+    --grape:#7b5cff;
+    --shadow:0 18px 40px -18px rgba(14,21,48,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Inter",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 90% -10%, #ffd5dc 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, #ffe0a8 0%, transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, #cfeaff 0%, transparent 60%),
+      var(--paper);
+    min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.02em;line-height:.95;font-weight:800}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1240px;margin:0 auto;padding:0 28px}
+
+  /* NAV */
+  nav{position:sticky;top:16px;z-index:50}
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    background:rgba(255,255,255,.7);backdrop-filter:blur(14px);
+    border:1px solid rgba(14,21,48,.08);border-radius:999px;
+    padding:10px 14px 10px 22px;box-shadow:var(--shadow);
+    max-width:1240px;margin:16px auto 0;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+  .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--coral),var(--sun));display:grid;place-items:center;color:#fff;transform:rotate(-6deg);box-shadow:0 6px 16px rgba(255,77,94,.45)}
+  .nav-links{display:flex;gap:28px;font-weight:500;font-size:14.5px}
+  .nav-links a{opacity:.75;transition:opacity .2s}.nav-links a:hover{opacity:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;padding:11px 18px;border-radius:999px;border:none;cursor:pointer;transition:transform .15s ease, box-shadow .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-coral{background:var(--coral);color:#fff;box-shadow:0 12px 24px -8px rgba(255,77,94,.6)}
+  .btn-ghost{background:transparent;color:var(--ink)}
+  @media(max-width:780px){.nav-links{display:none}}
+
+  /* HEADER */
+  .page-head{padding:42px 0 18px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(14,21,48,.1);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:var(--shadow)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,77,94,.18)}
+  .page-head h1{font-size:clamp(40px,6vw,72px);margin:18px 0 10px}
+  .page-head h1 .pop{display:inline-block;background:var(--sun);color:var(--ink);padding:0 14px;border-radius:16px;transform:rotate(-2deg);box-shadow:0 14px 30px -10px rgba(255,210,63,.6)}
+  .page-head p{color:#4a557a;max-width:600px;margin:8px auto 0;font-size:17px;line-height:1.55}
+
+  /* RAIL */
+  .rail-wrap{margin:24px 0 36px;position:relative}
+  .rail{
+    display:flex;gap:18px;overflow-x:auto;padding:14px 28px;scroll-snap-type:x mandatory;
+    scrollbar-width:none;
+  }
+  .rail::-webkit-scrollbar{display:none}
+  .rail-inner{max-width:1240px;margin:0 auto}
+
+  .ring{
+    flex:0 0 auto;width:84px;text-align:center;scroll-snap-align:start;cursor:pointer;
+    transition:transform .2s;
+  }
+  .ring:hover{transform:translateY(-4px)}
+  .ring .frame{
+    width:84px;height:84px;border-radius:50%;padding:3px;position:relative;
+    background:conic-gradient(from 210deg,var(--coral),var(--sun),var(--mint),var(--sky),var(--grape),var(--coral));
+  }
+  .ring.seen .frame{background:rgba(14,21,48,.15)}
+  .ring.you .frame{background:linear-gradient(135deg,#fff,#fff);border:2px dashed rgba(14,21,48,.25)}
+  .ring .frame::after{
+    content:"";position:absolute;inset:3px;border-radius:50%;background:var(--paper);
+  }
+  .ring .pic{
+    position:absolute;inset:6px;border-radius:50%;background-size:cover;background-position:center;z-index:1;
+    box-shadow:inset 0 0 0 2px #fff;
+  }
+  .ring .add{
+    position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;
+    background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;
+    border:3px solid var(--paper);z-index:2;box-shadow:0 6px 14px -4px rgba(255,77,94,.6);
+  }
+  .ring .who{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ring .where{font-size:11px;color:#7a85a8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live-pip{position:absolute;left:50%;transform:translateX(-50%);top:-8px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.08em;z-index:3;box-shadow:0 6px 14px -4px rgba(255,77,94,.6)}
+
+  /* STAGE — IG-like viewer */
+  .stage-wrap{display:grid;grid-template-columns:340px 1fr 320px;gap:24px;padding:8px 0 60px;align-items:start}
+  @media(max-width:1100px){.stage-wrap{grid-template-columns:1fr;gap:20px}}
+
+  .side{
+    background:#fff;border:1px solid rgba(14,21,48,.08);border-radius:24px;padding:20px;box-shadow:0 20px 40px -28px rgba(14,21,48,.3);
+    position:sticky;top:110px;
+  }
+  .side h4{font-family:"Bricolage Grotesque";font-size:18px;margin:0 0 12px;letter-spacing:-.01em}
+  .side .row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;cursor:pointer;transition:background .15s}
+  .side .row:hover{background:#f6f4ef}
+  .side .row.active{background:linear-gradient(135deg,#fff,#ffe4e7);outline:2px solid rgba(255,77,94,.25)}
+  .side .av{
+    width:46px;height:46px;border-radius:50%;background-size:cover;background-position:center;
+    box-shadow:inset 0 0 0 2px #fff, 0 0 0 2px var(--coral);flex:0 0 auto;
+  }
+  .side .av.seen{box-shadow:inset 0 0 0 2px #fff, 0 0 0 2px rgba(14,21,48,.15)}
+  .side .meta{flex:1;min-width:0}
+  .side .meta b{display:block;font-size:14px;color:var(--ink)}
+  .side .meta span{font-size:12px;color:#7a85a8}
+  .side .meta .loc{display:inline-flex;align-items:center;gap:4px;color:var(--coral);font-weight:600}
+
+  /* PHONE */
+  .phone-wrap{display:grid;place-items:center}
+  .phone{
+    width:min(420px,92vw);aspect-ratio:9/16;border-radius:42px;position:relative;overflow:hidden;
+    background:#0e1530;
+    box-shadow:0 40px 80px -30px rgba(14,21,48,.55), 0 0 0 8px #0e1530, 0 0 0 10px rgba(255,255,255,.6);
+  }
+  .phone .media{
+    position:absolute;inset:0;background-size:cover;background-position:center;
+    transition:opacity .35s ease, transform .6s ease;opacity:0;transform:scale(1.04);
+  }
+  .phone .media.active{opacity:1;transform:scale(1)}
+  .phone::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.55) 0%, transparent 22%, transparent 65%, rgba(0,0,0,.7) 100%);
+  }
+  /* progress bars */
+  .bars{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:5px;z-index:5}
+  .bar{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  .bar.done i{width:100%}
+  .bar.active i{animation:fill 5s linear forwards}
+  .phone.paused .bar.active i{animation-play-state:paused}
+  @keyframes fill{from{width:0}to{width:100%}}
+
+  /* header inside phone */
+  .ph-head{position:absolute;top:30px;left:14px;right:14px;display:flex;align-items:center;gap:10px;z-index:5;color:#fff}
+  .ph-av{width:36px;height:36px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 2px #fff}
+  .ph-head .who{font-weight:700;font-size:14px;line-height:1.1}
+  .ph-head .when{font-size:11.5px;opacity:.85}
+  .ph-head .x{margin-left:auto;background:rgba(255,255,255,.15);backdrop-filter:blur(6px);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;font-weight:600}
+
+  /* claim chip */
+  .claim-chip{
+    position:absolute;left:14px;bottom:90px;z-index:5;display:inline-flex;align-items:center;gap:10px;
+    background:rgba(255,77,94,.92);backdrop-filter:blur(8px);color:#fff;padding:10px 14px 10px 12px;border-radius:999px;
+    font-weight:700;font-size:13px;box-shadow:0 12px 28px -10px rgba(255,77,94,.6);
+  }
+  .claim-chip .flag{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--coral)}
+  .claim-chip small{opacity:.85;font-weight:500;margin-left:4px}
+
+  /* caption */
+  .caption{position:absolute;left:14px;right:90px;bottom:130px;color:#fff;z-index:5;font-size:14px;line-height:1.35;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+  .caption b{font-family:"Bricolage Grotesque";font-weight:800}
+
+  /* reactions stack */
+  .react-col{position:absolute;right:14px;bottom:130px;display:flex;flex-direction:column;gap:10px;z-index:5}
+  .react-col button{
+    width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;font-size:20px;
+    background:rgba(255,255,255,.15);backdrop-filter:blur(8px);color:#fff;
+    display:grid;place-items:center;transition:transform .15s, background .15s;
+  }
+  .react-col button:hover{transform:scale(1.1);background:rgba(255,255,255,.25)}
+  .react-col button.heart.on{background:var(--coral);box-shadow:0 8px 20px -6px rgba(255,77,94,.7)}
+
+  /* reply bar */
+  .reply{
+    position:absolute;left:14px;right:14px;bottom:18px;display:flex;gap:10px;align-items:center;z-index:5;
+  }
+  .reply input{
+    flex:1;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);
+    color:#fff;padding:12px 16px;border-radius:999px;font-family:inherit;font-size:14px;outline:none;
+  }
+  .reply input::placeholder{color:rgba(255,255,255,.7)}
+  .reply .send{
+    background:var(--coral);color:#fff;border:none;cursor:pointer;
+    padding:11px 16px;border-radius:999px;font-weight:700;font-size:13.5px;
+  }
+
+  /* tap zones */
+  .tap{position:absolute;top:60px;bottom:80px;width:35%;z-index:4;cursor:pointer}
+  .tap.left{left:0}.tap.right{right:0}
+  .tap.hold{left:35%;width:30%}
+
+  /* floating emoji burst */
+  .burst{position:absolute;pointer-events:none;font-size:30px;animation:rise 1s ease-out forwards;z-index:6}
+  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}30%{opacity:1}100%{transform:translateY(-120px) scale(1.4);opacity:0}}
+
+  /* blobs */
+  .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:-1}
+  .blob.b-a{width:380px;height:380px;background:#ffb5c0;top:200px;left:-120px}
+  .blob.b-b{width:340px;height:340px;background:#cfeaff;top:700px;right:-100px}
+
+  /* mine badge + empty state */
+  .ring.mine .frame{background:conic-gradient(from 210deg,var(--mint),var(--sky),var(--grape),var(--mint))}
+  .mine-pip{position:absolute;left:50%;transform:translateX(-50%);top:-8px;background:var(--ink);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.08em;z-index:3}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(14,21,48,.5);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal-bg.open{display:flex;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal{
+    background:var(--paper);border-radius:28px;padding:28px;max-width:440px;width:100%;
+    box-shadow:0 40px 80px -20px rgba(14,21,48,.4);position:relative;
+    animation:popIn .25s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal h3{font-family:"Bricolage Grotesque";font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+  .modal .sub{color:#7a85a8;font-size:14px;margin:0 0 18px}
+  .modal label{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+  .modal input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:2px solid rgba(14,21,48,.1);font:inherit;font-size:14.5px;outline:none;transition:border-color .15s;background:#fff}
+  .modal input[type=text]:focus{border-color:var(--coral)}
+  .drop{
+    border:2px dashed rgba(14,21,48,.2);border-radius:18px;padding:24px;text-align:center;cursor:pointer;
+    background:#fff;transition:all .15s;color:#7a85a8;font-size:14px;font-weight:600;
+    background-size:cover;background-position:center;min-height:140px;display:grid;place-items:center;
+  }
+  .drop:hover{border-color:var(--coral);color:var(--coral)}
+  .drop.has{border-style:solid;color:transparent;border-color:transparent;box-shadow:0 10px 24px -10px rgba(14,21,48,.35)}
+  .quick-pics{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+  .quick-pics::-webkit-scrollbar{display:none}
+  .quick-pics img{width:64px;height:64px;border-radius:12px;object-fit:cover;cursor:pointer;border:3px solid transparent;flex:0 0 auto;transition:transform .15s}
+  .quick-pics img:hover{transform:translateY(-2px)}
+  .quick-pics img.sel{border-color:var(--coral)}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+  .modal-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(14,21,48,.08);cursor:pointer;font-size:18px;color:var(--ink)}
+
+  footer{padding:30px 0 50px;color:#7a85a8;font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="blob b-a"></div>
+<div class="blob b-b"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="{% url "home-home" %}" class="logo">
+
+      <div class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4l8 4 8-4v14l-8 4z"/></svg>
+      </div>
+      Claimr
+    </a>
+    <div class="nav-links">
+      <a href="{% url "home-home" %}#map">The Map</a>
+      <a href="{% url "home-stories" %}" style="opacity:1;color:var(--coral)">Stories</a>
+      <a href="{% url "home-avatars" %}">Avatar</a>
+      <a href="{% url "home-trophies" %}">Trophies</a>
+      <a href="{% url "home-accounts" %}">Account</a>
+    </div>
+</nav>
+
+<header class="page-head container">
+  <span class="eyebrow"><span class="dot"></span> Friends-only · 24h before it disappears</span>
+  <h1>Stories from your <span class="pop">crew.</span></h1>
+  <p>See what your people just claimed — sunsets, summits, street food. Tap to skip, hold to pause, react with a tap.</p>
+</header>
+
+<!-- TOP RAIL (Instagram-style) -->
+<div class="rail-wrap">
+  <div class="rail-inner">
+    <div class="rail" id="rail"></div>
+  </div>
+</div>
+
+<main class="container stage-wrap">
+
+  <!-- LEFT: friend list -->
+  <aside class="side">
+    <h4>Your crew</h4>
+    <div id="friendList"></div>
+  </aside>
+
+  <!-- CENTER: stories viewer -->
+  <section class="phone-wrap" style="display:none;">
+
+    <div class="phone" id="phone">
+      <!-- progress bars -->
+      <div class="bars" id="bars"></div>
+
+
+      <!-- header -->
+      <div class="ph-head">
+        <div class="ph-av" id="phAv"></div>
+        <div>
+          <div class="who" id="phWho"></div>
+          <div class="when" id="phWhen"></div>
+
+        </div>
+        <button class="x" id="delBtn" title="Delete slide" style="display:none;background:rgba(255,77,94,.85)">🗑</button>
+        <button class="x" title="Close">×</button>
+      </div>
+
+      <!-- media slides -->
+      <div id="mediaStack"></div>
+
+      <!-- claim chip -->
+      <div class="claim-chip" id="claimChip" style="display:none;">
+        <span class="flag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 22V4l8 4 8-4v14l-8 4z"/></svg>
+        </span>
+        <span id="claimChipText"></span>
+      </div>
+
+      <!-- caption -->
+      <div class="caption" id="caption" style="display:none;"></div>
+
+
+      <!-- reactions -->
+      <div class="react-col">
+        <button class="heart" id="heartBtn" title="React">❤️</button>
+        <button title="Fire">🔥</button>
+        <button title="Wow">😍</button>
+        <button title="Map">🗺️</button>
+      </div>
+
+      <!-- reply -->
+      <div class="reply">
+        <input id="replyInput" placeholder="Reply to @maya…" />
+        <button class="send">Send</button>
+      </div>
+
+      <!-- tap zones -->
+      <div class="tap left"  id="tapL"></div>
+      <div class="tap hold"  id="tapH"></div>
+      <div class="tap right" id="tapR"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: trophy + tips -->
+  <aside class="side">
+    <h4>From this story</h4>
+    <div style="display:flex;gap:14px;align-items:center;padding:12px;background:linear-gradient(135deg,#fff5f6,#fff);border-radius:18px;border:1px solid rgba(255,77,94,.15)">
+      <div style="width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--coral),var(--sun));display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:0 8px 20px -6px rgba(255,77,94,.5)">🏆</div>
+      <div>
+        <div style="font-weight:800;font-family:'Bricolage Grotesque';font-size:16px"></div>
+        <div style="font-size:12.5px;color:#7a85a8"></div>
+
+      </div>
+    </div>
+
+    <h4 style="margin-top:22px">How to watch</h4>
+    <ul style="padding:0;list-style:none;margin:0;display:flex;flex-direction:column;gap:10px">
+      <li style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#4a557a"><span style="font-size:18px">👈</span> Tap left to go back</li>
+      <li style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#4a557a"><span style="font-size:18px">👉</span> Tap right to skip</li>
+      <li style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#4a557a"><span style="font-size:18px">✋</span> Hold center to pause</li>
+      <li style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#4a557a"><span style="font-size:18px">❤️</span> Tap a reaction to send</li>
+    </ul>
+
+    <div style="margin-top:22px;padding:14px;border-radius:16px;background:#0e1530;color:#fff;">
+      <div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:15px;margin-bottom:4px">End-to-end encrypted</div>
+      <div style="font-size:12.5px;opacity:.8;line-height:1.5">Only your crew can see these stories. We can't read them. Ever.</div>
+    </div>
+  </aside>
+</main>
+
+<footer>© 2026 Claimr · Stories vanish in 24h.</footer>
+
+<!-- ADD STORY MODAL -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <button class="modal-close" id="modalClose">×</button>
+    <h3>Plant a new flag.</h3>
+    <p class="sub">Drop a photo, name the place — your crew sees it for 24 hours.</p>
+
+    <label>Photo</label>
+    <label for="fileInput" class="drop" id="drop">
+      <span id="dropText">📷 Tap to upload or pick a sample below</span>
+    </label>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" />
+    <div class="quick-pics" id="quickPics">
+      <img src="/images/story-lisbon.jpg" data-img="/images/story-lisbon.jpg" />
+      <img src="/images/story-tokyo.jpg" data-img="/images/story-tokyo.jpg" />
+      <img src="/images/story-mountain.jpg" data-img="/images/story-mountain.jpg" />
+      <img src="/images/story-beach.jpg" data-img="/images/story-beach.jpg" />
+      <img src="/images/hero-landmarks.jpg" data-img="/images/hero-landmarks.jpg" />
+      <img src="/images/map-preview.jpg" data-img="/images/map-preview.jpg" />
+    </div>
+
+    <label>Place you claimed</label>
+    <input type="text" id="placeInput" placeholder="e.g. Brooklyn Bridge" maxlength="40" />
+
+    <label>Caption</label>
+    <input type="text" id="capInput" placeholder="Say something punchy…" maxlength="120" />
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-coral" id="modalPost">Post story →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === Story data ===
+  const ME = { user:'@you', loc:'Your spot', when:'now', mine:true, av:'/images/avatars.png', claim:'Home base', slides:[] };
+
+
+  const baseFriends = [];
+
+
+  // Load my saved slides
+  const STORAGE_KEY = 'claimr.myStories';
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) ME.slides = saved;
+    if (ME.slides.length) { ME.av = ME.slides[0].img; ME.loc = ME.slides[0].place || ME.loc; ME.claim = ME.slides[0].place || ME.claim; }
+  } catch {}
+  const saveMine = ()=> localStorage.setItem(STORAGE_KEY, JSON.stringify(ME.slides));
+
+  const friends = [ME, ...baseFriends];
+
+  // === DOM refs ===
+  const rail    = document.getElementById('rail');
+  const list    = document.getElementById('friendList');
+  const phone   = document.getElementById('phone');
+  const bars    = document.getElementById('bars');
+  const stack   = document.getElementById('mediaStack');
+  const phAv    = document.getElementById('phAv');
+  const phWho   = document.getElementById('phWho');
+  const phWhen  = document.getElementById('phWhen');
+  const caption = document.getElementById('caption');
+  const chip    = document.getElementById('claimChip');
+  const delBtn  = document.getElementById('delBtn');
+
+  let curF = 0, curS = 0, advTimer;
+
+  // === Rendering ===
+  function renderRail(){
+    rail.innerHTML = '';
+    friends.forEach((f,i)=>{
+      const r = document.createElement('div');
+      const empty = f.mine && f.slides.length===0;
+      r.className = 'ring' + (f.mine?' mine':'') + (empty?' you':'') + (f.seen?' seen':'');
+      r.dataset.i = i;
+      const pip = f.live ? '<span class="live-pip">LIVE</span>'
+                : (f.mine && f.slides.length) ? '<span class="mine-pip">YOU</span>' : '';
+      const pic = empty
+        ? `<div class="pic" style="background:#f3c08a"></div><div class="add">+</div>`
+        : `<div class="pic" style="background-image:url('${f.av}')"></div>${f.mine?'<div class="add">+</div>':''}`;
+      r.innerHTML = `
+        <div class="frame">${pip}${pic}</div>
+        <div class="who">${f.mine?'Your story':f.user}</div>
+        <div class="where">${empty?'Add a claim':f.loc}</div>`;
+      r.addEventListener('click',(e)=>{
+        if(f.mine && (empty || e.target.classList.contains('add'))) return openAddModal();
+        openStory(i);
+      });
+      rail.appendChild(r);
+    });
+  }
+
+  function renderList(){
+    list.innerHTML = '';
+    friends.forEach((f,i)=>{
+      if(f.mine && f.slides.length===0) return;
+      const row = document.createElement('div');
+      row.className = 'row' + (i===curF?' active':'');
+      row.dataset.i = i;
+      row.innerHTML = `
+        <div class="av${f.seen?' seen':''}" style="background-image:url('${f.av}')"></div>
+        <div class="meta">
+          <b>${f.mine?'You':f.user}</b>
+          <span><span class="loc">📍 ${f.loc}</span> · ${f.when}</span>
+        </div>
+        ${f.live?'<span style="background:var(--coral);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.08em">LIVE</span>':''}
+        ${f.mine?'<span style="background:var(--ink);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.08em">YOU</span>':''}
+      `;
+      row.addEventListener('click',()=>openStory(i));
+      list.appendChild(row);
+    });
+  }
+
+  function buildMedia(f){
+    stack.innerHTML = '';
+    f.slides.forEach((s,i)=>{
+      const m = document.createElement('div');
+      m.className = 'media' + (i===0?' active':'');
+      m.style.backgroundImage = `url('${s.img}')`;
+      stack.appendChild(m);
+    });
+  }
+  function buildBars(f){
+    bars.innerHTML = '';
+    f.slides.forEach((_,i)=>{
+      const b = document.createElement('div');
+      b.className = 'bar' + (i===0?' active':'');
+      b.innerHTML = '<i></i>';
+      bars.appendChild(b);
+    });
+  }
+
+  function openStory(i){
+    const f = friends[i];
+    if(!f || !f.slides.length) return;
+    curF = i; curS = 0;
+    buildMedia(f); buildBars(f);
+    phAv.style.backgroundImage = `url('${f.av}')`;
+    phWho.textContent = f.mine ? 'You' : f.user;
+    phWhen.textContent = `${f.when} · ${f.loc}`;
+    document.getElementById('claimChipText').textContent = `Claimed ${f.claim}`;
+    document.getElementById('claimChip').style.display = 'inline-flex';
+    delBtn.style.display = f.mine ? 'grid' : 'none';
+    // show viewer (circle tap UX)
+    document.querySelector('.phone-wrap').style.display = 'grid';
+    showSlide(0);
+    renderList();
+
+  }
+
+  function showSlide(idx){
+    curS = idx;
+    const f = friends[curF];
+    const medias = stack.querySelectorAll('.media');
+    const barsEl = bars.querySelectorAll('.bar');
+    medias.forEach((m,i)=>m.classList.toggle('active', i===idx));
+    barsEl.forEach((b,i)=>{
+      b.classList.remove('active');
+      b.classList.toggle('done', i<idx);
+      if(i===idx){
+        const fill = b.querySelector('i');
+        fill.style.animation = 'none';
+        void fill.offsetWidth;
+        fill.style.animation = '';
+        b.classList.add('active');
+      }
+    });
+    caption.innerHTML = f.slides[idx].cap;
+    scheduleAdvance();
+  }
+  function scheduleAdvance(){ clearTimeout(advTimer); advTimer = setTimeout(next, 5000); }
+  function next(){
+    const f = friends[curF];
+    if(curS < f.slides.length-1) showSlide(curS+1);
+    else {
+      // jump to next friend that has slides
+      for(let k=1;k<=friends.length;k++){
+        const ni = (curF+k) % friends.length;
+        if(friends[ni].slides.length){ openStory(ni); return; }
+      }
+    }
+  }
+  function prev(){
+    if(curS>0) return showSlide(curS-1);
+    for(let k=1;k<=friends.length;k++){
+      const ni = (curF-k+friends.length) % friends.length;
+      if(friends[ni].slides.length){ openStory(ni); return; }
+    }
+  }
+
+  // delete current slide (mine only)
+  delBtn.addEventListener('click',()=>{
+    const f = friends[curF];
+    if(!f.mine) return;
+    if(!confirm('Delete this story?')) return;
+    f.slides.splice(curS,1);
+    saveMine();
+    if(f.slides.length===0){
+      // reset header info and jump to next
+      ME.av = '/images/avatars.png'; ME.loc='Your spot'; ME.claim='Home base';
+      renderRail();
+      // find next with slides
+      for(let k=1;k<=friends.length;k++){
+        const ni = (curF+k) % friends.length;
+        if(friends[ni].slides.length){ openStory(ni); return; }
+      }
+      // none — clear viewer
+      stack.innerHTML = ''; bars.innerHTML = ''; caption.innerHTML = '<b>Nothing to show.</b> Tap “Your story” to claim a spot.';
+      delBtn.style.display='none';
+      renderList();
+    } else {
+      ME.av = ME.slides[0].img;
+      ME.loc = ME.slides[0].place || ME.loc;
+      renderRail();
+      openStory(curF);
+    }
+  });
+
+  // tap zones
+  document.getElementById('tapL').addEventListener('click', prev);
+  document.getElementById('tapR').addEventListener('click', next);
+  const tapH = document.getElementById('tapH');
+  const startHold = ()=>{ phone.classList.add('paused'); clearTimeout(advTimer); };
+  const endHold   = ()=>{ phone.classList.remove('paused'); scheduleAdvance(); };
+  ['mousedown','touchstart'].forEach(e=>tapH.addEventListener(e,startHold));
+  ['mouseup','mouseleave','touchend','touchcancel'].forEach(e=>tapH.addEventListener(e,endHold));
+
+  // reactions
+  function burst(emoji, btn){
+    const r = btn.getBoundingClientRect();
+    const p = phone.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'burst'; el.textContent = emoji;
+    el.style.left = (r.left - p.left + 4) + 'px';
+    el.style.top  = (r.top  - p.top  - 10) + 'px';
+    phone.appendChild(el);
+    setTimeout(()=>el.remove(), 1000);
+  }
+  document.querySelectorAll('.react-col button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      burst(b.textContent.trim(), b);
+      if(b.classList.contains('heart')) b.classList.toggle('on');
+    });
+  });
+  document.querySelector('.reply .send').addEventListener('click',()=>{
+    const input = document.getElementById('replyInput');
+    if(!input.value.trim()) return;
+    burst('💬', document.querySelector('.react-col .heart'));
+    input.value = '';
+  });
+
+  // === ADD STORY MODAL ===
+  const modal = document.getElementById('addModal');
+  const drop  = document.getElementById('drop');
+  const dropText = document.getElementById('dropText');
+  const fileInput = document.getElementById('fileInput');
+  const placeInput = document.getElementById('placeInput');
+  const capInput = document.getElementById('capInput');
+  let pendingImg = null;
+
+  function openAddModal(){
+    pendingImg = null;
+    drop.style.backgroundImage = ''; drop.classList.remove('has');
+    dropText.textContent = '📷 Tap to upload or pick a sample below';
+    placeInput.value = ''; capInput.value = '';
+    document.querySelectorAll('.quick-pics img').forEach(i=>i.classList.remove('sel'));
+    modal.classList.add('open');
+    clearTimeout(advTimer);
+  }
+  function closeAddModal(){ modal.classList.remove('open'); scheduleAdvance(); }
+  document.getElementById('modalClose').addEventListener('click', closeAddModal);
+  document.getElementById('modalCancel').addEventListener('click', closeAddModal);
+  modal.addEventListener('click', e=>{ if(e.target===modal) closeAddModal(); });
+
+  drop.addEventListener('click',()=>fileInput.click());
+  fileInput.addEventListener('change', e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{ setImg(reader.result); };
+    reader.readAsDataURL(file);
+  });
+  document.querySelectorAll('.quick-pics img').forEach(img=>{
+    img.addEventListener('click',()=>{
+      document.querySelectorAll('.quick-pics img').forEach(i=>i.classList.remove('sel'));
+      img.classList.add('sel');
+      setImg(img.dataset.img);
+    });
+  });
+  function setImg(src){
+    pendingImg = src;
+    drop.style.backgroundImage = `url('${src}')`;
+    drop.classList.add('has');
+    dropText.textContent = '';
+  }
+
+  document.getElementById('modalPost').addEventListener('click',()=>{
+    if(!pendingImg){ drop.style.borderColor='var(--coral)'; dropText.textContent='👆 Pick a photo first'; return; }
+    const place = placeInput.value.trim() || 'Somewhere new';
+    const cap   = capInput.value.trim() || `Claimed ${place}.`;
+    const slide = { img:pendingImg, place, cap:`<b>${escapeHtml(cap)}</b>` };
+    ME.slides.unshift(slide);
+    ME.av = slide.img; ME.loc = place; ME.claim = place; ME.when = 'just now';
+    saveMine();
+    renderRail(); renderList();
+    closeAddModal();
+    openStory(0);
+  });
+
+  function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+  // boot
+  // TODO: integrate with backend Stories API feed.
+  renderRail();
+  renderList();
+  // Do not auto-open stories; user must tap an IG circle.
+
+
+
+</script>
+</body>
+</html>

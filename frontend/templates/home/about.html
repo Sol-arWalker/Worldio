@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>About — Claimr</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#0e0a1f;
+    --bg2:#160c2a;
+
+    --ink:#fff;
+    --mute:#b9b3d6;
+
+    --line:rgba(255,255,255,.10);
+
+    --coral:#ff4d5e;
+    --sun:#ffd23f;
+    --mint:#3cd9a0;
+    --sky:#5ac8ff;
+    --grape:#7b5cff;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+html,
+body{
+    margin:0;
+    color:var(--ink);
+    background:var(--bg);
+    font-family:Inter,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+}
+
+body{
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(255,210,63,.15), transparent 60%),
+      radial-gradient(800px 600px at -10% 20%, rgba(123,92,255,.22), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(60,217,160,.15), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+
+    min-height:100vh;
+}
+
+.wrap{
+    max-width:1240px;
+    margin:0 auto;
+    padding:28px 22px 80px;
+}
+
+header.top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:28px;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-size:22px;
+    font-weight:800;
+    text-decoration:none;
+    color:white;
+}
+
+.logo .dot{
+    width:28px;
+    height:28px;
+    border-radius:9px;
+
+    background:
+      conic-gradient(
+      from 200deg,
+      var(--coral),
+      var(--sun),
+      var(--mint),
+      var(--sky),
+      var(--grape),
+      var(--coral)
+      );
+
+    box-shadow:0 8px 24px rgba(255,77,94,.4);
+}
+
+nav a{
+    color:var(--mute);
+    text-decoration:none;
+    font-weight:600;
+    margin-left:18px;
+    font-size:14px;
+}
+
+nav a:hover,
+nav a.active{
+    color:white;
+}
+
+.hero{
+    display:grid;
+    grid-template-columns:1.2fr .9fr;
+    gap:24px;
+    align-items:end;
+
+    padding:26px 28px;
+
+    border-radius:24px;
+    border:1px solid var(--line);
+
+    background:
+      linear-gradient(
+      135deg,
+      rgba(255,210,63,.08),
+      rgba(123,92,255,.08)
+      );
+
+    margin-bottom:28px;
+
+    position:relative;
+    overflow:hidden;
+}
+
+.hero::before{
+    content:"";
+    position:absolute;
+
+    width:380px;
+    height:380px;
+
+    right:-80px;
+    bottom:-120px;
+
+    border-radius:50%;
+
+    background:
+      radial-gradient(
+      closest-side,
+      rgba(255,210,63,.35),
+      transparent 70%
+      );
+
+    filter:blur(10px);
+}
+
+.kicker{
+    color:var(--sun);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+}
+
+h1{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-size:58px;
+    line-height:.98;
+    letter-spacing:-.03em;
+    margin:10px 0;
+}
+
+h1 em{
+    font-style:normal;
+
+    background:
+      linear-gradient(
+      90deg,
+      var(--sun),
+      var(--coral),
+      var(--grape)
+      );
+
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.lede{
+    color:var(--mute);
+    max-width:560px;
+    line-height:1.6;
+}
+
+.stats{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+}
+
+.stat{
+    min-width:130px;
+
+    padding:14px 16px;
+
+    border-radius:16px;
+
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--line);
+}
+
+.stat b{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-size:28px;
+}
+
+.stat span{
+    display:block;
+    margin-top:4px;
+
+    font-size:12px;
+    color:var(--mute);
+
+    text-transform:uppercase;
+    letter-spacing:.08em;
+}
+
+.section-title{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+
+    margin:40px 4px 16px;
+}
+
+.section-title h2{
+    margin:0;
+
+    font-size:26px;
+    font-weight:800;
+
+    font-family:'Bricolage Grotesque',sans-serif;
+}
+
+.section-title span{
+    color:var(--mute);
+    font-size:13px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+}
+
+.card{
+    border-radius:22px;
+    border:1px solid var(--line);
+
+    background:
+      linear-gradient(
+      180deg,
+      rgba(255,255,255,.05),
+      rgba(255,255,255,.02)
+      );
+
+    transition:.25s;
+}
+
+.card:hover{
+    transform:translateY(-4px);
+
+    border-color:rgba(255,255,255,.22);
+
+    box-shadow:
+      0 30px 60px -30px rgba(0,0,0,.6);
+}
+
+.meta{
+    padding:24px;
+}
+
+.region{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-size:24px;
+    font-weight:800;
+    margin-bottom:12px;
+}
+
+.engrave{
+    padding:14px;
+
+    border-radius:14px;
+
+    border:1px dashed rgba(255,210,63,.35);
+
+    background:rgba(255,210,63,.06);
+
+    color:#ffe7a8;
+    line-height:1.6;
+}
+
+.banner{
+    margin-top:40px;
+}
+
+.quote{
+    text-align:center;
+    margin-top:70px;
+
+    color:var(--mute);
+    font-size:20px;
+    font-style:italic;
+}
+
+@media(max-width:900px){
+
+.hero{
+    grid-template-columns:1fr;
+}
+
+.stats{
+    justify-content:flex-start;
+}
+
+.grid{
+    grid-template-columns:1fr;
+}
+
+h1{
+    font-size:42px;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header class="top">
+    <a class="logo" href="/home.html">
+        <span class="dot"></span>
+        Claimr
+    </a>
+
+    <nav>
+        <a href="/home.html">Map</a>
+        <a href="/stories.html">Stories</a>
+        <a href="/avatar.html">Avatar</a>
+        <a href="/trophies.html">Trophies</a>
+        <a href="/about.html" class="active">About</a>
+    </nav>
+</header>
+
+<section class="hero">
+
+    <div>
+
+        <div class="kicker">
+            ✦ About Claimr
+        </div>
+
+        <h1>
+            Explore the world.<br>
+            <em>Claim your story.</em>
+        </h1>
+
+        <p class="lede">
+            Claimr transforms real-world travel into an adventure.
+            Visit regions, collect trophies, uncover hidden places,
+            and build a personal map of memories with friends and family.
+        </p>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <b>195+</b>
+            <span>Regions</span>
+        </div>
+
+        <div class="stat">
+            <b>24/7</b>
+            <span>Security</span>
+        </div>
+
+        <div class="stat">
+            <b>∞</b>
+            <span>Adventure</span>
+        </div>
+
+    </div>
+
+</section>
+
+<div class="section-title">
+    <h2>Our Mission</h2>
+    <span>Why Claimr exists</span>
+</div>
+
+<div class="card">
+    <div class="meta">
+        <div class="engrave">
+            We believe exploration should be rewarding.
+            Claimr encourages people to discover new places,
+            create unforgettable memories, and connect through
+            real-world adventures instead of endless scrolling.
+        </div>
+    </div>
+</div>
+
+<div class="section-title">
+    <h2>Our Values</h2>
+    <span>The foundation of Claimr</span>
+</div>
+
+<div class="grid">
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">🔒 Security First</div>
+            <div class="engrave">
+                Your account, messages, and personal information
+                are protected using modern security practices,
+                encrypted connections, and responsible data handling.
+            </div>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">⚖ Ethical Design</div>
+            <div class="engrave">
+                Claimr promotes healthy exploration, positive
+                competition, and respect for every member
+                of the community.
+            </div>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">🌍 Real Adventure</div>
+            <div class="engrave">
+                We reward genuine discovery and real-world
+                experiences that create meaningful memories.
+            </div>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">🤝 Friends & Family</div>
+            <div class="engrave">
+                Built around trusted communities,
+                private sharing, teamwork, and friendly rivalry.
+                ideal for travellers,adventurers, and explorers of all ages.
+
+            </div>
+        </div>
+    </article>
+
+</div>
+
+<div class="section-title">
+    <h2>How It Works</h2>
+    <span>Your journey begins here</span>
+</div>
+
+<div class="grid">
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">1. Explore</div>
+            <div class="engrave">
+                Travel to new places, discover hidden gems, bond with friends and family
+                all while having fun and earning rewards for your adventures,
+                a liitle rivalry here and there to keep the zeal high!
+            </div>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">2. Claim</div>
+            <div class="engrave">
+                Plant your flag and mark the territory
+                as part of your adventure.
+            </div>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">3. Collect</div>
+            <div class="engrave">
+                Earn beautifully crafted trophies
+                engraved with your achievements.
+            </div>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="meta">
+            <div class="region">4. Share</div>
+            <div class="engrave">
+                Post stories, connect with friends,
+                and celebrate your discoveries together.
+            </div>
+        </div>
+    </article>
+
+</div>
+
+<section class="hero banner">
+
+    <div>
+
+        <div class="kicker">
+            🛡 Trust & Safety
+        </div>
+
+        <h1>
+            Built with
+            <em>privacy</em>
+            in mind.
+        </h1>
+
+        <p class="lede">
+            We are committed to protecting users through
+            strong security, ethical development,
+            transparent policies, and responsible handling
+            of personal information.
+        </p>
+
+    </div>
+
+</section>
+
+<div class="quote">
+    “The world is full of stories. Go claim yours.”
+</div>
+
+</div>
+
+</body>
+</html>

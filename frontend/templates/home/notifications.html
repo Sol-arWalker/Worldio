@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Notifications · Claimr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b12; --ink:#f4f1ea; --mute:#a7a3b3;
+  --coral:#ff4d5e; --sun:#ffd23f; --mint:#3cd9a0; --sky:#5ac8ff; --grape:#7b5cff; --gold:#ffcf57;
+  --line:rgba(255,255,255,.10); --card:rgba(255,255,255,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 600px at 90% -10%, rgba(255,210,63,.15), transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, rgba(123,92,255,.18), transparent 60%),
+    var(--bg);
+}
+.shell{max-width:980px;margin:0 auto;padding:28px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;letter-spacing:-.02em}
+.dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--sun));box-shadow:0 0 24px rgba(255,77,94,.6)}
+.nav{display:flex;gap:14px;font-size:14px;color:var(--mute)}
+.nav a{color:var(--mute);text-decoration:none}
+.nav a.on{color:var(--ink)}
+
+.header{display:flex;align-items:end;justify-content:space-between;margin:18px 0 20px;flex-wrap:wrap;gap:14px}
+.kicker{font-size:12px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
+.h1{font-family:'Bricolage Grotesque';font-weight:800;font-size:42px;line-height:1;letter-spacing:-.02em;margin:6px 0 0}
+.h1 em{font-style:normal;background:linear-gradient(135deg,var(--sun),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.actions{display:flex;gap:8px}
+.btn{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,var(--coral),var(--sun));color:#1a1208;border:0;font-weight:800}
+
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab{
+  padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);color:var(--mute);cursor:pointer;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:8px
+}
+.tab.on{background:linear-gradient(135deg,var(--grape),var(--sky));color:#fff;border-color:transparent}
+.tab .cnt{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.25)}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.day{font-size:11px;letter-spacing:.16em;color:var(--mute);text-transform:uppercase;margin:14px 4px 4px}
+
+.notif{
+  display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+  position:relative;cursor:pointer;transition:background .15s, transform .12s;
+}
+.notif:hover{background:rgba(255,255,255,.06)}
+.notif.unread::before{content:"";position:absolute;left:6px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--coral);box-shadow:0 0 12px var(--coral)}
+.avatar{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:'Bricolage Grotesque';font-weight:800;color:#fff;font-size:18px;position:relative}
+.avatar .kind{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#15121e;border:2px solid var(--bg);display:grid;place-items:center}
+.body .ttl{font-size:14px;line-height:1.45}
+.body .ttl b{font-family:'Bricolage Grotesque';font-weight:700}
+.body .meta{font-size:12px;color:var(--mute);margin-top:4px;display:flex;gap:10px;align-items:center}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.time{font-size:11px;color:var(--mute)}
+.pill{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.pill.gold{background:rgba(255,207,87,.15);color:var(--gold);border-color:rgba(255,207,87,.3)}
+.pill.mint{background:rgba(60,217,160,.12);color:var(--mint);border-color:rgba(60,217,160,.3)}
+.pill.coral{background:rgba(255,77,94,.12);color:#ffb1b9;border-color:rgba(255,77,94,.3)}
+
+.preview{margin-top:8px;padding:10px 12px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;font-size:13px;color:#dcd9d2;display:flex;gap:10px;align-items:center}
+.preview .eq{display:flex;gap:3px;align-items:flex-end;height:14px}
+.preview .eq i{display:block;width:3px;background:var(--mint);border-radius:2px;animation:eq 1s ease-in-out infinite}
+.preview .eq i:nth-child(2){animation-delay:.15s}.preview .eq i:nth-child(3){animation-delay:.3s}
+@keyframes eq{0%,100%{height:30%}50%{height:100%}}
+.preview .miniArt{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--coral),var(--grape))}
+
+.empty{padding:40px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:16px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:#15121e;border:1px solid var(--line);padding:12px 16px;border-radius:14px;
+  opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* settings panel */
+.settings{
+  margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;
+}
+.settings h3{font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;margin:0 0 12px}
+.setRow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.setRow:first-of-type{border-top:0}
+.setRow .lbl{font-size:14px}
+.setRow .desc{font-size:12px;color:var(--mute);margin-top:2px}
+.sw{position:relative;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.1);cursor:pointer;transition:.2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:linear-gradient(135deg,var(--mint),var(--sky))}
+.sw.on::after{left:20px}
+
+@media(max-width:680px){
+  .h1{font-size:32px}
+  .notif{grid-template-columns:42px 1fr;gap:10px}
+  .right{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div class="logo"><span class="dot"></span> claimr</div>
+    <nav class="nav">
+      <a href="{% url "home-maps" %}">Map</a>
+      <a href="{% url "home-trophies" %}">Trophies</a>
+      <a href="{% url "home-stories" %}">Stories</a>
+      <a href="{% url "home-chat" %}">Squad</a>
+      <a href="{% url "home-music" %}">Music</a>
+      <a class="on">Alerts</a>
+    </nav>
+
+  </div>
+
+  <div class="header">
+    <div>
+      <div class="kicker">Your radar</div>
+      <h1 class="h1">Notifications <em id="totalCnt"></em></h1>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="markAll()">Mark all read</button>
+      <button class="btn primary" onclick="toast('Settings saved')">Push on</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="list"></div>
+
+  <div class="settings">
+    <h3>What pings you</h3>
+    <div class="setRow">
+      <div><div class="lbl">Chat messages</div><div class="desc">End-to-end encrypted DMs and squad chats</div></div>
+      <div class="sw on" data-k="chat" onclick="toggleSw(this)"></div>
+    </div>
+    <div class="setRow">
+      <div><div class="lbl">New conquests by squad</div><div class="desc">When teammates plant a flag anywhere</div></div>
+      <div class="sw on" data-k="conq" onclick="toggleSw(this)"></div>
+    </div>
+    <div class="setRow">
+      <div><div class="lbl">Now playing in chat</div><div class="desc">Show the song your squadmates are listening to</div></div>
+      <div class="sw on" data-k="music" onclick="toggleSw(this)"></div>
+    </div>
+    <div class="setRow">
+      <div><div class="lbl">Trophy unlocks</div><div class="desc">Rare, epic & gold achievements</div></div>
+      <div class="sw on" data-k="trophy" onclick="toggleSw(this)"></div>
+    </div>
+    <div class="setRow">
+      <div><div class="lbl">Quiet hours</div><div class="desc">No pings between 11pm – 7am local</div></div>
+      <div class="sw" data-k="quiet" onclick="toggleSw(this)"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const NOW = Date.now();
+const m = n => NOW - n*60*1000;
+const h = n => NOW - n*60*60*1000;
+
+const colors = {
+  Maya:['#ff4d5e','#7b5cff'], Theo:['#5ac8ff','#3cd9a0'], Léa:['#ffd23f','#ff4d5e'],
+  Kenji:['#7b5cff','#5ac8ff'], Amara:['#3cd9a0','#ffd23f'], Iván:['#ff4d5e','#ffcf57'],
+  Squad:['#7b5cff','#ff4d5e']
+};
+
+const data = [
+  {type:'chat', who:'Maya', body:'<b>Maya</b> sent 3 photos to <b>Globe Trotters</b>', time:m(2), unread:true, preview:'"the ramen bar was unreal 🍜"'},
+  {type:'music', who:'Theo', body:'<b>Theo</b> is now playing <b>Plastic Love</b>', time:m(6), unread:true, music:{ttl:'Plastic Love',art:'Mariya Takeuchi'}},
+  {type:'conquest', who:'Léa', body:'<b>Léa</b> claimed <b>Eiffel Tower</b> · Paris, FR', time:m(14), unread:true, pill:{c:'gold',t:'+120 XP'}},
+  {type:'trophy', who:'Kenji', body:'<b>Kenji</b> unlocked the <b>Sakura Sentinel</b> trophy', time:m(28), unread:true, pill:{c:'gold',t:'GOLD'}},
+  {type:'chat', who:'Amara', body:'<b>Amara</b> reacted 🔥 to your story', time:m(42)},
+  {type:'conquest', who:'Iván', body:'<b>Iván</b> claimed <b>Plaza Mayor</b> · CDMX, MX', time:h(2), pill:{c:'mint',t:'+60 XP'}},
+  {type:'music', who:'Maya', body:'<b>Maya</b> shared <b>Estranha Forma de Vida</b> in <b>Lisbon Locals</b>', time:h(3), music:{ttl:'Estranha Forma de Vida',art:'Amália Rodrigues'}},
+  {type:'conquest', who:'Squad', body:'<b>Globe Trotters</b> hit <b>50 combined claims</b> this month', time:h(5), pill:{c:'coral',t:'MILESTONE'}},
+  {type:'chat', who:'Theo', body:'<b>Theo</b>: "linking up at Shibuya crossing in 20?"', time:h(7)},
+  {type:'trophy', who:'Léa', body:'<b>Léa</b> is 1 claim away from <b>Eurail Elite</b>', time:h(20), pill:{c:'mint',t:'CLOSE'}},
+  {type:'conquest', who:'Amara', body:'<b>Amara</b> claimed <b>Cape Coast Castle</b> · Accra, GH', time:h(26), pill:{c:'gold',t:'+150 XP'}},
+];
+
+const kinds = {
+  chat: {color:'#5ac8ff', svg:'<path d="M21 12a8 8 0 0 1-11.6 7.2L4 21l1.8-5.4A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  conquest:{color:'#ff4d5e', svg:'<path d="M5 21V4l9 3v8l-9-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5" cy="4" r="1.2" fill="currentColor"/>'},
+  music:{color:'#3cd9a0', svg:'<path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  trophy:{color:'#ffcf57', svg:'<path d="M8 4h8v4a4 4 0 1 1-8 0V4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12v4M9 20h6" stroke="currentColor" stroke-width="2"/>'},
+};
+
+let filter = 'all';
+const tabs = [
+  {id:'all',label:'All'},
+  {id:'chat',label:'Chat'},
+  {id:'conquest',label:'Conquests'},
+  {id:'music',label:'Music'},
+  {id:'trophy',label:'Trophies'},
+];
+
+const $ = id=>document.getElementById(id);
+
+function relTime(t){
+  const d=NOW-t;
+  if(d<60*1000) return 'now';
+  if(d<60*60*1000) return Math.floor(d/60000)+'m';
+  if(d<24*60*60*1000) return Math.floor(d/3600000)+'h';
+  return Math.floor(d/86400000)+'d';
+}
+
+function render(){
+  // tabs
+  $('tabs').innerHTML = tabs.map(t=>{
+    const cnt = t.id==='all' ? data.filter(d=>d.unread).length : data.filter(d=>d.type===t.id && d.unread).length;
+    return `<button class="tab ${filter===t.id?'on':''}" onclick="setFilter('${t.id}')">${t.label}${cnt?`<span class="cnt">${cnt}</span>`:''}</button>`;
+  }).join('');
+
+  const totalUnread = data.filter(d=>d.unread).length;
+  $('totalCnt').textContent = totalUnread ? `· ${totalUnread} new` : '';
+
+  const items = data.filter(d=>filter==='all'||d.type===filter);
+  if(!items.length){ $('list').innerHTML = '<div class="empty">All clear, claimer. The radar is quiet.</div>'; return; }
+
+  // group by day buckets
+  const groups = {Today:[],Earlier:[]};
+  items.forEach(d=>{
+    if(NOW - d.time < 24*60*60*1000) groups.Today.push(d);
+    else groups.Earlier.push(d);
+  });
+
+  let out = '';
+  Object.entries(groups).forEach(([day,arr])=>{
+    if(!arr.length) return;
+    out += `<div class="day">${day}</div>`;
+    arr.forEach(d=>{
+      const c = colors[d.who] || ['#7b5cff','#5ac8ff'];
+      const k = kinds[d.type];
+      const init = d.who[0];
+      out += `
+      <div class="notif ${d.unread?'unread':''}" onclick="open_(this)">
+        <div class="avatar" style="background:linear-gradient(135deg,${c[0]},${c[1]})">
+          ${init}
+          <div class="kind" style="color:${k.color}"><svg width="12" height="12" viewBox="0 0 24 24">${k.svg}</svg></div>
+        </div>
+        <div class="body">
+          <div class="ttl">${d.body}</div>
+          <div class="meta">
+            <span>${d.who}</span>${d.pill?`· <span class="pill ${d.pill.c}">${d.pill.t}</span>`:''}
+          </div>
+          ${d.preview?`<div class="preview">💬 ${d.preview}</div>`:''}
+          ${d.music?`<div class="preview"><div class="miniArt"></div><div><div style="font-weight:700">${d.music.ttl}</div><div style="color:var(--mute);font-size:11px">${d.music.art}</div></div><div class="eq" style="margin-left:auto"><i></i><i></i><i></i></div></div>`:''}
+        </div>
+        <div class="right">
+          <span class="time">${relTime(d.time)}</span>
+        </div>
+      </div>`;
+    });
+  });
+  $('list').innerHTML = out;
+}
+
+function setFilter(f){ filter=f; render(); }
+function markAll(){ data.forEach(d=>d.unread=false); render(); toast('All caught up'); }
+function open_(el){ el.classList.remove('unread'); }
+function toggleSw(el){ el.classList.toggle('on'); toast(el.classList.contains('on')?'Enabled':'Muted'); }
+function toast(msg){const t=$('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),1800)}
+
+render();
+</script>
+</body>
+</html>

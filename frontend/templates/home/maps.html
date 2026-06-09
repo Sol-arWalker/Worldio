@@ -1,0 +1,338 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claimr Maps</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+rel="stylesheet">
+
+<style>
+:root{
+  --bg:#070018;
+  --panel:rgba(18,18,35,.72);
+  --border:rgba(255,255,255,.08);
+  --text:#fff;
+  --muted:#c5c3d7;
+  --green:#35d8aa;
+  --red:#ff5b6e;
+  --cyan:#46d7e9;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html,body{
+  height:100%;
+  font-family:Inter,sans-serif;
+  background:#070018;
+  color:white;
+}
+
+#map{
+  position:fixed;
+  inset:0;
+  z-index:1;
+}
+
+.sidebar{
+  position:absolute;
+  top:24px;
+  left:24px;
+  width:420px;
+  z-index:1000;
+
+  background:var(--panel);
+  backdrop-filter:blur(20px);
+
+  border:1px solid var(--border);
+  border-radius:28px;
+
+  padding:28px;
+}
+
+.logo{
+  font-family:"Bricolage Grotesque",sans-serif;
+  font-size:2rem;
+  font-weight:800;
+}
+
+.logo span{
+  background:linear-gradient(
+    90deg,
+    #ffd23f,
+    #46d7e9,
+    #b06cff
+  );
+
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+h1{
+  margin-top:16px;
+  font-size:2.5rem;
+  font-family:"Bricolage Grotesque",sans-serif;
+}
+
+p{
+  margin-top:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.stats{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.stat{
+  flex:1;
+  padding:12px;
+  border-radius:14px;
+  background:rgba(255,255,255,.05);
+}
+
+.stat b{
+  display:block;
+  font-size:1.4rem;
+}
+
+.controls{
+  margin-top:20px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  font-weight:700;
+  margin-top:10px;
+}
+
+.claim{
+  background:var(--red);
+  color:white;
+}
+
+.locate{
+  background:var(--green);
+  color:black;
+}
+
+.legend{
+  position:absolute;
+  right:24px;
+  bottom:24px;
+  z-index:1000;
+
+  background:var(--panel);
+  backdrop-filter:blur(20px);
+
+  border-radius:20px;
+  padding:18px;
+  border:1px solid var(--border);
+}
+
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:8px 0;
+}
+
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+}
+
+.green{background:var(--green);}
+.red{background:var(--red);}
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="sidebar">
+
+<div class="logo">
+claimr <span>maps</span>
+</div>
+
+<h1>Explore & Claim</h1>
+
+<p>
+Discover new regions, place your avatar,
+claim territories and build your collection
+of travel trophies.
+</p>
+
+  <div class="stats">
+    <div class="stat">
+      <b id="stat-regions">0</b>
+      <span>Regions</span>
+    </div>
+
+    <div class="stat">
+      <b id="stat-trophies">0</b>
+      <span>Trophies</span>
+    </div>
+
+    <div class="stat">
+      <b>0</b>
+      <span>Friends</span>
+    </div>
+  </div>
+
+
+<div class="controls">
+
+<button class="locate" id="locateBtn">
+Locate Me
+</button>
+
+<button class="claim" id="claimBtn">
+Claim Region
+</button>
+
+</div>
+
+<p id="selected">
+No location selected
+</p>
+
+</div>
+
+<div class="legend">
+
+<div class="legend-item">
+<div class="dot green"></div>
+Unclaimed
+</div>
+
+<div class="legend-item">
+<div class="dot red"></div>
+Claimed
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView([20,0],2);
+
+L.tileLayer(
+'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19,
+attribution:'© OpenStreetMap'
+}
+).addTo(map);
+
+let selected = null;
+let previewMarker = null;
+
+map.on('click', e => {
+
+selected = e.latlng;
+
+document.getElementById('selected').innerHTML =
+`Selected:
+${selected.lat.toFixed(5)},
+${selected.lng.toFixed(5)}`;
+
+if(previewMarker){
+map.removeLayer(previewMarker);
+}
+
+previewMarker = L.circleMarker(
+selected,
+{
+radius:10,
+color:'#35d8aa',
+fillColor:'#35d8aa',
+fillOpacity:.9
+}
+).addTo(map);
+
+});
+
+document.getElementById('claimBtn')
+.addEventListener('click', () => {
+  if(!selected){
+    alert('Select a location first');
+    return;
+  }
+  alert('Region claim is not wired yet. (No claim endpoint in backend/maps currently.)');
+});
+
+
+document.getElementById('locateBtn')
+.addEventListener('click', () => {
+
+navigator.geolocation.getCurrentPosition(
+pos => {
+
+const lat = pos.coords.latitude;
+const lng = pos.coords.longitude;
+
+map.setView([lat,lng],14);
+
+L.marker([lat,lng])
+.addTo(map)
+.bindPopup('You are here')
+.openPopup();
+
+},
+() => {
+alert('Location unavailable');
+}
+);
+
+});
+
+// Load regions list + basic counts (API-driven; keeps UI functional)
+(async function loadRegionCounts(){
+  try{
+    const res = await fetch('/api/maps/regions/?limit=1', { credentials: 'same-origin' });
+    const payload = await res.json().catch(()=>null);
+    if(res.ok && payload?.ok){
+      const total = payload.total ?? 0;
+      const el = document.getElementById('stat-regions');
+      if(el) el.textContent = String(total);
+    }
+  }catch(e){}
+
+  try{
+    const tRes = await fetch('/api/trophies/?mine=1', { credentials: 'same-origin' });
+    const tPayload = await tRes.json().catch(()=>null);
+    if(tRes.ok && tPayload?.ok){
+      const earned = (tPayload.trophies || []).filter(t => t.earned);
+      const elT = document.getElementById('stat-trophies');
+      if(elT) el.textContent = String(earned.length);
+    }
+  }catch(e){}
+})();
+
+</script>
+
+
+</body>
+</html>
+```

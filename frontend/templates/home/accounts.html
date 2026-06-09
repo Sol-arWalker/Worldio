@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Claimr • Account Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#070018;--panel:#171028;--panel2:#22163d;--line:rgba(255,255,255,.08);
+--text:#fff;--muted:#c8c2e3;--gold:#ffc84d;--pink:#ff5d8f;--purple:#a56dff;--cyan:#4dd9e8;
+}
+*{box-sizing:border-box}
+body{
+margin:0;color:var(--text);font-family:Inter,sans-serif;
+background:
+radial-gradient(circle at 85% 20%,rgba(255,200,77,.18),transparent 22%),
+radial-gradient(circle at 15% 50%,rgba(165,109,255,.15),transparent 30%),
+linear-gradient(180deg,#080019,#050010);
+}
+.container{max-width:1800px;margin:auto;padding:32px}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}
+.logo-badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--cyan),var(--purple))}
+.links{display:flex;gap:36px}
+.links a{color:#ddd6f5;text-decoration:none;font-weight:700}
+.hero{
+border:1px solid var(--line);border-radius:34px;padding:42px;
+display:flex;justify-content:space-between;gap:40px;align-items:center;
+background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:4px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-size:82px;line-height:.95;margin:16px 0}
+.grad{background:linear-gradient(90deg,var(--gold),#ff7a59,var(--purple));-webkit-background-clip:text;color:transparent}
+.lead{max-width:700px;color:var(--muted);font-size:22px;line-height:1.6}
+.stats{display:flex;gap:16px;flex-wrap:wrap}
+.stat{min-width:170px;padding:26px;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.stat b{font-size:50px}
+.stat span{display:block;color:var(--muted);letter-spacing:2px}
+.section{margin-top:36px}
+.section h2{font-family:"Bricolage Grotesque";font-size:42px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{
+background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+border:1px solid var(--line);border-radius:28px;padding:26px;
+}
+.card h3{margin-top:0;font-size:28px}
+.avatar-wrap{text-align:center}
+.avatar{width:180px;height:180px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.08)}
+.btn{
+background:linear-gradient(90deg,var(--gold),var(--pink));
+border:none;padding:14px 22px;border-radius:14px;font-weight:800;cursor:pointer
+}
+input,textarea{
+width:100%;padding:14px;border-radius:14px;background:#120a23;color:#fff;
+border:1px solid var(--line);margin-top:8px;margin-bottom:14px
+}
+.toggle{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.pill{display:inline-block;padding:10px 14px;border-radius:999px;margin:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.danger{border-color:rgba(255,90,90,.25)}
+.delete{background:#ff4d5e;color:white;border:none;padding:14px 20px;border-radius:12px;font-weight:700}
+.toast{
+position:fixed;right:24px;bottom:24px;background:#1e1733;padding:14px 18px;border-radius:14px;
+border:1px solid var(--line);display:none
+}
+@media(max-width:1100px){
+.hero{flex-direction:column}
+.grid{grid-template-columns:1fr}
+h1{font-size:56px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<nav>
+<div class="logo"><div class="logo-badge"></div>Claimr</div>
+<div class="links">
+  <a href="{% url 'home-maps' %}">Map</a>
+  <a href="{% url 'home-stories' %}">Stories</a>
+  <a href="{% url 'home-avatars' %}">Avatar</a>
+  <a href="{% url 'home-trophies' %}">Trophies</a>
+  <a href="{% url "dashboard" %}">Dashboard</a>
+</div>
+</nav>
+
+<section class="hero">
+<div>
+<div class="kicker">★ ACCOUNT CENTER</div>
+<h1>Welcome back,<br><span class="grad">@{{ user.username|default:"you" }}</span></h1>
+<p class="lead">Manage your profile, identity, privacy settings, and adventure progress from one place.</p>
+
+</div>
+<div class="stats">
+<div class="stat"><b id="stat-regions">0</b><a href="{% url "home-maps" %}">REGIONS</a></div>
+<div class="stat"><b id="stat-trophies">0</b><a href="{% url "home-trophies" %}">TROPHIES</a></div>
+</div>
+
+</section>
+
+<div class="section">
+<h2>Profile</h2>
+<div class="grid">
+<div class="card avatar-wrap">
+<h3>Profile Picture</h3>
+<img id="avatar" class="avatar" src="" alt="Your avatar" />
+<br><br>
+<input id="file" type="file" hidden accept="image/*">
+<button class="btn" onclick="document.getElementById('file').click()">Change Avatar</button>
+</div>
+
+<div class="card">
+<h3>Account Information</h3>
+<label>Username</label>
+<input id="usernameInput" value="{{ user.username|default:"" }}" readonly>
+<label>Email</label>
+<input id="emailInput" value="{{ user.email|default:"" }}" readonly>
+<label>Bio</label>
+<textarea rows="5" id="bioInput" placeholder="Add a bio..." ></textarea>
+<button class="btn" id="saveAccountBtn" type="button" onclick="toast('Save changes is not wired yet')">Save Changes</button>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>Privacy & Security</h2>
+<div class="grid">
+<div class="card">
+<h3>Controls</h3>
+<div class="toggle" data-toggle="friends_stories"><span>Friends Only Stories</span><span class="state">ON</span></div>
+<div class="toggle" data-toggle="private_profile"><span>Private Profile</span><span class="state">ON</span></div>
+<div class="toggle" data-toggle="encrypted_chat"><span>Encrypted Team Chat</span><span class="state">ON</span></div>
+<div class="toggle" data-toggle="location_verification"><span>Location Verification</span><span class="state">ON</span></div>
+
+</div>
+
+<div class="card">
+<h3>Achievements</h3>
+<div class="pill">🏆 Explorer</div>
+<div class="pill">🌍 World Wanderer</div>
+<div class="pill">🔥 Territory Master</div>
+<div class="pill">⭐ Pioneer</div>
+<div class="pill">🗺 Cartographer</div>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>Your Journey</h2>
+<div class="grid">
+<div class="card"><h3>Stats</h3><p>Regions Claimed: <span id="stat-regions-journey">0</span></p><p>Trophies Earned: <span id="stat-trophies-journey">0</span></p><p>Stories Shared: 0</p><p>Friends Added: 0</p></div>
+<div class="card danger"><h3>Danger Zone</h3><p>Deleting your account permanently removes all claims, stories, trophies and profile data.</p><button class="delete">Delete Account</button></div>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+</div>
+
+<script>
+document.getElementById('file').addEventListener('change',e=>{
+const f=e.target.files[0];
+if(f) document.getElementById('avatar').src=URL.createObjectURL(f);
+});
+function toast(msg){
+const t=document.getElementById('toast');
+t.textContent=msg;t.style.display='block';
+setTimeout(()=>t.style.display='none',3000);
+}
+
+// Toggle switches (visual + remember state in localStorage)
+(function initToggles(){
+  const toggles = document.querySelectorAll('.toggle[data-toggle]');
+  const read = key => localStorage.getItem(key);
+  const write = (key, val) => localStorage.setItem(key, val);
+
+  toggles.forEach(t => {
+    const key = t.getAttribute('data-toggle');
+    const stateEl = t.querySelector('.state');
+
+    const saved = read('acct_toggle_' + key);
+    if(saved === 'ON' || saved === 'OFF'){
+      if(stateEl) stateEl.textContent = saved;
+    }
+
+    t.addEventListener('click', () => {
+      const cur = stateEl ? stateEl.textContent : 'ON';
+      const next = cur === 'ON' ? 'OFF' : 'ON';
+      if(stateEl) stateEl.textContent = next;
+      write('acct_toggle_' + key, next);
+      toast(key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase()) + ' → ' + next);
+    });
+  });
+})();
+
+// Load authenticated account stats (API-driven)
+(async function loadStats(){
+  const safeJson = async (res) => {
+    try { return await res.json(); } catch(e){ return null; }
+  };
+
+  try{
+    const res = await fetch('/api/accounts/me/', { credentials: 'same-origin' });
+    if(!res.ok) return;
+    const payload = await safeJson(res);
+
+    // This endpoint is lightweight; if the DB linkage exists you can expand.
+    // Keep counts at 0 until additional endpoints exist.
+    // (We still removed the demo values.)
+
+    // trophies: use trophies API for mine
+    const tRes = await fetch('/api/trophies/?mine=1', { credentials: 'same-origin' });
+    if(tRes.ok){
+      const tPayload = await safeJson(tRes);
+      const myTrophies = (tPayload?.trophies || []).filter(t => t.earned);
+      const elT = document.getElementById('stat-trophies');
+      const elT2 = document.getElementById('stat-trophies-journey');
+      if(elT) elT.textContent = String(myTrophies.length);
+      if(elT2) elT2.textContent = String(myTrophies.length);
+    }
+
+    // counts placeholders: regions claimed & other stats not yet available from APIs
+
+
+  }catch(e){
+    // Silent fail; UI stays usable.
+  }
+})();
+
+</script>
+</body>
+</html>
+

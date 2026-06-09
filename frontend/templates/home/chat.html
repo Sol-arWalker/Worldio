@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Squad Chat — Claimr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0a1f; --bg2:#160c2a;
+    --ink:#fff; --mute:#b9b3d6;
+    --line:rgba(255,255,255,.10);
+    --card:rgba(255,255,255,.04);
+    --coral:#ff4d5e; --sun:#ffd23f; --mint:#3cd9a0; --sky:#5ac8ff; --grape:#7b5cff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;height:100%}
+  body{
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(90,200,255,.16), transparent 60%),
+      radial-gradient(800px 600px at -10% 20%, rgba(123,92,255,.22), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(255,77,94,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 22px 40px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em;font-size:22px}
+  .logo .dot{width:28px;height:28px;border-radius:9px;background:conic-gradient(from 200deg,var(--coral),var(--sun),var(--mint),var(--sky),var(--grape),var(--coral));box-shadow:0 8px 24px rgba(123,92,255,.4)}
+  nav a{color:var(--mute);text-decoration:none;font-weight:600;margin-left:18px;font-size:14px}
+  nav a:hover,nav a.active{color:#fff}
+
+  .shell{display:grid;grid-template-columns:300px 1fr 280px;gap:18px;height:calc(100vh - 140px);min-height:620px}
+  @media (max-width:1100px){.shell{grid-template-columns:260px 1fr}.right{display:none}}
+  @media (max-width:760px){.shell{grid-template-columns:1fr}.left{display:none}}
+
+  .panel{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
+
+  /* LEFT */
+  .left .ph{padding:16px 16px 10px}
+  .left h3{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:20px;letter-spacing:-.01em}
+  .search{margin:8px 16px 6px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);padding:9px 12px;border-radius:12px}
+  .search input{background:transparent;border:0;outline:0;color:#fff;flex:1;font-size:13px}
+  .convos{overflow:auto;padding:6px}
+  .convo{display:flex;gap:10px;padding:10px;border-radius:14px;cursor:pointer;align-items:center}
+  .convo:hover{background:rgba(255,255,255,.04)}
+  .convo.on{background:rgba(123,92,255,.18);border:1px solid rgba(123,92,255,.4)}
+  .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1a1030;flex-shrink:0;position:relative}
+  .av::after{content:"";position:absolute;bottom:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--mint);border:2px solid #14092a}
+  .av.off::after{background:#6c6486}
+  .meta{flex:1;min-width:0}
+  .meta .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .meta .name{font-weight:700;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta .time{font-size:11px;color:var(--mute)}
+  .meta .last{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{background:var(--coral);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px}
+
+  /* CENTER */
+  .center{display:flex;flex-direction:column;min-width:0}
+  .chead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .chead .who{flex:1;min-width:0}
+  .chead .name{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:700}
+  .chead .sub{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+  .e2ee{display:inline-flex;align-items:center;gap:6px;background:rgba(60,217,160,.12);border:1px solid rgba(60,217,160,.35);color:var(--mint);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .e2ee svg{width:12px;height:12px}
+  .icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;display:grid;place-items:center;cursor:pointer}
+  .icon-btn:hover{background:rgba(255,255,255,.08)}
+
+  .stream{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .day{align-self:center;font-size:11px;color:var(--mute);background:rgba(255,255,255,.05);padding:5px 10px;border-radius:999px;margin:6px 0;letter-spacing:.08em;text-transform:uppercase}
+  .e2ee-note{align-self:center;font-size:11px;color:var(--mint);background:rgba(60,217,160,.08);border:1px solid rgba(60,217,160,.25);padding:6px 12px;border-radius:12px;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+
+  .msg{max-width:72%;display:flex;gap:10px;align-items:flex-end}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg .mav{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#1a1030;flex-shrink:0}
+  .bubble{background:rgba(255,255,255,.06);border:1px solid var(--line);padding:10px 14px;border-radius:18px 18px 18px 6px;font-size:14px;line-height:1.45;position:relative}
+  .msg.me .bubble{background:linear-gradient(135deg,var(--grape),var(--coral));border-color:transparent;border-radius:18px 18px 6px 18px}
+  .bubble .t{display:block;font-size:10px;color:var(--mute);margin-top:4px;letter-spacing:.04em}
+  .msg.me .bubble .t{color:rgba(255,255,255,.75)}
+  .who-name{font-size:11px;font-weight:700;color:var(--sky);margin-bottom:3px}
+
+  /* image bubble */
+  .imgmsg{padding:6px;max-width:280px}
+  .imgmsg img{display:block;width:100%;border-radius:14px}
+  .imgmsg .cap{padding:6px 8px 4px;font-size:13px}
+
+  /* music bubble */
+  .music{display:flex;align-items:center;gap:12px;min-width:240px;padding:10px 14px;background:linear-gradient(135deg,rgba(90,200,255,.18),rgba(123,92,255,.18));border:1px solid rgba(90,200,255,.3);border-radius:18px}
+  .msg.me .music{background:linear-gradient(135deg,var(--grape),var(--coral));border-color:transparent}
+  .play{width:38px;height:38px;border-radius:50%;background:#fff;color:#1a1030;display:grid;place-items:center;cursor:pointer;flex-shrink:0;font-size:16px}
+  .music .info{min-width:0;flex:1}
+  .music .title{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .music .artist{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg.me .music .artist{color:rgba(255,255,255,.8)}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:18px}
+  .bars span{width:3px;background:rgba(255,255,255,.6);border-radius:2px;animation:eq 1s ease-in-out infinite}
+  .bars span:nth-child(1){height:40%;animation-delay:0s}
+  .bars span:nth-child(2){height:80%;animation-delay:.15s}
+  .bars span:nth-child(3){height:55%;animation-delay:.3s}
+  .bars span:nth-child(4){height:90%;animation-delay:.45s}
+  @keyframes eq{50%{transform:scaleY(.4)}}
+
+  /* location card */
+  .loc{display:flex;align-items:center;gap:10px;background:rgba(60,217,160,.12);border:1px solid rgba(60,217,160,.3);padding:10px 14px;border-radius:18px;font-size:13px}
+  .loc .pin{width:32px;height:32px;border-radius:10px;background:var(--mint);color:#0a2a1c;display:grid;place-items:center;font-weight:800}
+
+  /* reactions */
+  .reacts{display:flex;gap:3px;margin-top:-8px;margin-left:38px}
+  .msg.me .reacts{margin-left:0;margin-right:38px;justify-content:flex-end}
+  .react{background:#251747;border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:12px}
+
+  /* typing */
+  .typing{display:flex;gap:4px;padding:10px 14px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px 18px 18px 6px;width:fit-content;align-items:center}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:bl 1.2s ease-in-out infinite}
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,80%,100%{opacity:.3;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+
+  /* composer */
+  .composer{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.15)}
+  .ctools{display:flex;gap:6px;flex-wrap:wrap}
+  .tool{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+  .tool:hover{background:rgba(255,255,255,.1)}
+  .tool.coral{background:rgba(255,77,94,.15);border-color:rgba(255,77,94,.35);color:#ffb8c0}
+  .tool.mint{background:rgba(60,217,160,.12);border-color:rgba(60,217,160,.3);color:var(--mint)}
+  .tool.sky{background:rgba(90,200,255,.12);border-color:rgba(90,200,255,.3);color:var(--sky)}
+  .crow{display:flex;align-items:center;gap:8px}
+  .ibox{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:10px 14px;border-radius:16px}
+  .ibox input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:14px;font-family:inherit}
+  .send{width:44px;height:44px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--coral),var(--grape));color:#fff;font-size:18px;cursor:pointer;box-shadow:0 8px 20px rgba(255,77,94,.35);display:grid;place-items:center}
+  .send:active{transform:scale(.95)}
+
+  .preview{display:flex;gap:8px;padding:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;align-items:center}
+  .preview img{height:54px;width:54px;object-fit:cover;border-radius:10px}
+  .preview .x{margin-left:auto;cursor:pointer;color:var(--mute);padding:0 8px}
+
+  /* emoji picker */
+  .emojis{display:none;flex-wrap:wrap;gap:6px;padding:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;max-height:140px;overflow:auto}
+  .emojis.on{display:flex}
+  .emojis span{font-size:22px;cursor:pointer;padding:4px;border-radius:8px}
+  .emojis span:hover{background:rgba(255,255,255,.08)}
+
+  /* RIGHT */
+  .right{padding:18px}
+  .right h4{margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:16px;color:#fff;letter-spacing:-.01em}
+  .members{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+  .mem{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px}
+  .mem .av{width:32px;height:32px;font-size:12px}
+  .mem .name{font-size:13px;font-weight:600}
+  .mem .role{font-size:11px;color:var(--mute)}
+  .vault{background:linear-gradient(135deg,rgba(60,217,160,.12),rgba(90,200,255,.12));border:1px solid rgba(60,217,160,.3);border-radius:14px;padding:12px;margin-bottom:12px}
+  .vault .ti{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--mint);margin-bottom:6px}
+  .vault p{margin:0;font-size:12px;color:var(--mute);line-height:1.5}
+  .key{font-family:'Bricolage Grotesque',monospace;font-size:11px;color:#fff;background:rgba(0,0,0,.3);padding:6px 8px;border-radius:8px;margin-top:8px;letter-spacing:.06em;word-break:break-all}
+  .mediag{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+  .mediag img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer}
+
+  /* file input hidden */
+  #fileIn{display:none}
+
+  /* pop reaction */
+  @keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+  .react{animation:pop .25s ease-out}
+
+  /* scrollbar */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><div class="dot"></div>Claimr</div>
+    <nav>
+      <a href="home.html">Map</a>
+      <a href="stories.html">Stories</a>
+      <a href="trophies.html">Trophies</a>
+      <a href="chat.html" class="active">Chat</a>
+      <a href="avatar.html">Avatar</a>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <!-- LEFT: convo list -->
+    <aside class="panel left">
+      <div class="ph">
+        <h3>Squad Chats</h3>
+      </div>
+      <div class="search">
+        <span>🔎</span><input placeholder="Search friends, regions..." />
+      </div>
+      <div class="convos" id="convos"></div>
+    </aside>
+
+    <!-- CENTER: chat -->
+    <section class="panel center">
+      <div class="chead">
+        <div class="av" id="curAv">M</div>
+        <div class="who">
+          <div class="name" id="curName">Maya & The Globe Trotters</div>
+          <div class="sub">
+            <span id="curSub">4 members · Active in Lisbon</span>
+            <span class="e2ee" title="End-to-end encrypted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              E2EE
+            </span>
+          </div>
+        </div>
+        <button class="icon-btn" title="Voice call">📞</button>
+        <button class="icon-btn" title="Video call">📹</button>
+      </div>
+
+      <div class="stream" id="stream"></div>
+
+      <div class="composer">
+        <div class="preview" id="preview" style="display:none">
+          <img id="previewImg" />
+          <span id="previewName" style="font-size:12px">image.jpg</span>
+          <span class="x" onclick="clearPreview()">✕</span>
+        </div>
+        <div class="emojis" id="emojis"></div>
+        <div class="ctools">
+          <label class="tool sky" for="fileIn">📷 Photo</label>
+          <button class="tool mint" onclick="sendMusic()">🎵 Music</button>
+          <button class="tool coral" onclick="sendLoc()">📍 Drop pin</button>
+          <button class="tool" onclick="toggleEmoji()">😀 Emoji</button>
+          <button class="tool" onclick="sendGif()">✨ GIF</button>
+        </div>
+        <div class="crow">
+          <input type="file" id="fileIn" accept="image/*" onchange="onFile(event)" />
+          <div class="ibox">
+            <input id="msgIn" placeholder="Message the squad… (encrypted end-to-end 🔒)" autocomplete="off" />
+            <span style="cursor:pointer" onclick="toggleEmoji()">😊</span>
+          </div>
+          <button class="send" onclick="sendText()" title="Send">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <aside class="panel right">
+      <div class="vault">
+        <div class="ti">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          End-to-end encrypted
+        </div>
+        <p>Only your squad can read these messages. Not even Claimr can peek. New keys each session.</p>
+        <div class="key">🔑 9F2A · BE71 · 4DCA · 88E0</div>
+      </div>
+
+      <h4>Squad members</h4>
+      <div class="members" id="members"></div>
+
+      <h4>Shared media</h4>
+      <div class="mediag">
+        <img src="/images/story-lisbon.jpg" alt="" />
+        <img src="/images/story-tokyo.jpg" alt="" />
+        <img src="/images/story-beach.jpg" alt="" />
+        <img src="/images/story-mountain.jpg" alt="" />
+        <img src="/images/map-preview.jpg" alt="" />
+        <img src="/images/hero-landmarks.jpg" alt="" />
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const COLORS = ['#ff4d5e','#ffd23f','#3cd9a0','#5ac8ff','#7b5cff','#ff9a6c'];
+  const pick = (i)=>COLORS[i%COLORS.length];
+  const initial = (n)=>n.trim()[0].toUpperCase();
+
+  const convos = [
+    {id:'globe', name:'Globe Trotters', sub:'4 members · Active in Lisbon', last:'Maya: just claimed Belém 🇵🇹', time:'2m', unread:3, members:[
+      {n:'You',role:'Captain'},{n:'Maya',role:'Lisbon scout'},{n:'Theo',role:'Tokyo scout'},{n:'Lina',role:'Alps scout'}
+    ]},
+    {id:'fam', name:'Family Adventures', sub:'6 members', last:'Mom: send pics from the beach!', time:'14m', unread:1, members:[
+      {n:'You',role:''},{n:'Mom',role:''},{n:'Dad',role:''},{n:'Kai',role:''},{n:'Riya',role:''},{n:'Nan',role:''}
+    ]},
+    {id:'theo', name:'Theo', sub:'Tokyo · online', last:'Bro that ramen claim 🍜', time:'1h', unread:0, members:[{n:'You'},{n:'Theo'}]},
+    {id:'alps', name:'Alps Crew', sub:'3 members', last:'Lina: snow is unreal ❄️', time:'3h', unread:0, members:[{n:'You'},{n:'Lina'},{n:'Otto'}]},
+    {id:'lisbon', name:'Lisbon Locals', sub:'5 members', last:'You: pastel de nata ✅', time:'1d', unread:0, members:[{n:'You'},{n:'Maya'},{n:'Joao'},{n:'Ines'},{n:'Rui'}]},
+  ];
+
+  const seed = {
+    globe: [
+      {who:'Maya', t:'Yo squad! Just landed in Lisbon 🛬', time:'10:22'},
+      {who:'Maya', t:'About to claim Belém Tower — anyone wanna race me?', time:'10:23'},
+      {who:'Theo', t:'lol I\'m 9 hrs ahead in Tokyo, you win this round 😅', time:'10:24'},
+      {who:'Maya', kind:'img', src:'/images/story-lisbon.jpg', cap:'The view 🤌', time:'10:31'},
+      {who:'me',  t:'OK that\'s gorgeous. Claiming it on the map for you?', time:'10:33'},
+      {who:'Maya', kind:'loc', place:'Belém Tower, Lisbon 🇵🇹', time:'10:35'},
+      {who:'Maya', kind:'music', title:'Lisboa Antiga', artist:'Amália Rodrigues', time:'10:36'},
+      {who:'Lina', t:'Adding it to my bucket list rn', time:'10:40', react:'❤️'},
+      {who:'me',  t:'Drop a story so the rest of us can live vicariously 🙏', time:'10:42'},
+    ],
+    fam:[
+      {who:'Mom', t:'Send pics from the beach when you can! 🏖️', time:'09:10'},
+      {who:'me', kind:'img', src:'/images/story-beach.jpg', cap:'Reporting for duty ☀️', time:'09:34'},
+      {who:'Mom', t:'Beautiful! Be safe 💛', time:'09:35', react:'😍'},
+    ],
+    theo:[
+      {who:'Theo', t:'Bro that ramen claim 🍜🔥', time:'08:01'},
+      {who:'me', t:'Worth flying for honestly', time:'08:02'},
+      {who:'Theo', kind:'img', src:'/images/story-tokyo.jpg', cap:'Shibuya at 2am', time:'08:05'},
+    ],
+    alps:[
+      {who:'Lina', kind:'img', src:'/images/story-mountain.jpg', cap:'Snow is unreal ❄️', time:'14:00'},
+      {who:'Otto', t:'Save some powder for me!', time:'14:02'},
+    ],
+    lisbon:[
+      {who:'me', t:'Pastel de nata ✅ claimed the bakery', time:'Yesterday'},
+      {who:'Joao', t:'Welcome to the club 🥐', time:'Yesterday'},
+    ],
+  };
+
+  let current = 'globe';
+
+  function renderConvos(){
+    const wrap = document.getElementById('convos');
+    wrap.innerHTML = convos.map((c,i)=>`
+      <div class="convo ${c.id===current?'on':''}" onclick="openConvo('${c.id}')">
+        <div class="av" style="background:${pick(i)}">${initial(c.name)}</div>
+        <div class="meta">
+          <div class="row"><div class="name">${c.name}</div><div class="time">${c.time}</div></div>
+          <div class="row"><div class="last">${c.last}</div>${c.unread?`<div class="badge">${c.unread}</div>`:''}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderMembers(){
+    const c = convos.find(x=>x.id===current);
+    document.getElementById('members').innerHTML = c.members.map((m,i)=>`
+      <div class="mem">
+        <div class="av" style="background:${pick(i+1)}">${initial(m.n)}</div>
+        <div><div class="name">${m.n}</div>${m.role?`<div class="role">${m.role}</div>`:''}</div>
+      </div>
+    `).join('');
+  }
+
+  function avFor(name){
+    const i = Math.abs([...name].reduce((a,c)=>a+c.charCodeAt(0),0));
+    return pick(i);
+  }
+
+  function bubbleHTML(m){
+    const me = m.who==='me';
+    const av = `<div class="mav" style="background:${me?'#fff':avFor(m.who)}">${me?'Y':initial(m.who)}</div>`;
+    let body = '';
+    if(m.kind==='img'){
+      body = `<div class="bubble imgmsg"><img src="${m.src}" alt="" />${m.cap?`<div class="cap">${m.cap}</div>`:''}<span class="t">${m.time||''} · 🔒</span></div>`;
+    } else if(m.kind==='music'){
+      body = `<div class="music"><div class="play" onclick="this.textContent=this.textContent==='▶'?'❚❚':'▶'">▶</div><div class="info"><div class="title">${m.title}</div><div class="artist">${m.artist}</div></div><div class="bars"><span></span><span></span><span></span><span></span></div></div>`;
+    } else if(m.kind==='loc'){
+      body = `<div class="bubble"><div class="loc"><div class="pin">📍</div><div><b>${m.place}</b><div style="font-size:11px;color:var(--mute);margin-top:2px">Tap to claim on map</div></div></div><span class="t">${m.time||''} · 🔒</span></div>`;
+    } else if(m.kind==='gif'){
+      body = `<div class="bubble imgmsg"><div style="background:linear-gradient(135deg,${pick(Math.floor(Math.random()*6))},${pick(Math.floor(Math.random()*6))});height:160px;border-radius:14px;display:grid;place-items:center;font-family:'Bricolage Grotesque';font-size:38px;font-weight:800">${m.text}</div><span class="t">${m.time||''} · GIF · 🔒</span></div>`;
+    } else {
+      body = `<div class="bubble">${!me?`<div class="who-name">${m.who}</div>`:''}${m.t}<span class="t">${m.time||''} · 🔒</span></div>`;
+    }
+    const react = m.react?`<div class="reacts"><div class="react">${m.react}</div></div>`:'';
+    return `<div class="msg ${me?'me':''}">${av}${body}</div>${react}`;
+  }
+
+  function renderStream(){
+    const s = document.getElementById('stream');
+    const msgs = seed[current]||[];
+    s.innerHTML = `
+      <div class="e2ee-note">🔒 Messages in this chat are end-to-end encrypted.</div>
+      <div class="day">Today</div>
+      ${msgs.map(bubbleHTML).join('')}
+      <div class="msg"><div class="mav" style="background:${avFor('Maya')}">M</div><div class="typing"><span></span><span></span><span></span></div></div>
+    `;
+    s.scrollTop = s.scrollHeight;
+  }
+
+  function openConvo(id){
+    current = id;
+    const c = convos.find(x=>x.id===id);
+    c.unread = 0;
+    document.getElementById('curName').textContent = c.name;
+    document.getElementById('curSub').textContent = c.sub;
+    const curAv = document.getElementById('curAv');
+    curAv.textContent = initial(c.name);
+    curAv.style.background = avFor(c.name);
+    renderConvos(); renderMembers(); renderStream();
+  }
+
+  function pushMsg(m){
+    (seed[current] = seed[current]||[]).push(m);
+    renderStream();
+  }
+  function now(){const d=new Date();return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+
+  function sendText(){
+    const inp = document.getElementById('msgIn');
+    const v = inp.value.trim();
+    const pv = document.getElementById('preview');
+    if(pv.style.display!=='none'){
+      pushMsg({who:'me',kind:'img',src:document.getElementById('previewImg').src,cap:v,time:now()});
+      clearPreview();
+    } else if(v){
+      pushMsg({who:'me',t:v,time:now()});
+    }
+    inp.value='';
+    document.getElementById('emojis').classList.remove('on');
+    setTimeout(autoReply, 1200);
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement.id==='msgIn')sendText()});
+
+  function autoReply(){
+    const replies = ['🔥🔥🔥','no way 😱','claiming it tomorrow','send more pics!','squad goals','📍 added to my list','❤️','LFG'];
+    const c = convos.find(x=>x.id===current);
+    const others = c.members.filter(m=>m.n!=='You');
+    if(!others.length) return;
+    const who = others[Math.floor(Math.random()*others.length)].n;
+    pushMsg({who, t:replies[Math.floor(Math.random()*replies.length)], time:now()});
+  }
+
+  function sendMusic(){
+    const tracks = [
+      {title:'Lisboa Antiga', artist:'Amália Rodrigues'},
+      {title:'Tokyo Drift', artist:'Teriyaki Boyz'},
+      {title:'Clair de Lune', artist:'Debussy'},
+      {title:'Wave to Earth', artist:'seasons'},
+    ];
+    const t = tracks[Math.floor(Math.random()*tracks.length)];
+    pushMsg({who:'me',kind:'music',...t,time:now()});
+    setTimeout(autoReply,1500);
+  }
+  function sendLoc(){
+    const places = ['Eiffel Tower, Paris 🇫🇷','Mount Fuji, Japan 🇯🇵','Pyramids of Giza 🇪🇬','Christ the Redeemer 🇧🇷','Sydney Opera House 🇦🇺'];
+    pushMsg({who:'me',kind:'loc',place:places[Math.floor(Math.random()*places.length)],time:now()});
+    setTimeout(autoReply,1500);
+  }
+  function sendGif(){
+    const words = ['LFG!','YES!','NOPE','OMG','VIBES','EPIC'];
+    pushMsg({who:'me',kind:'gif',text:words[Math.floor(Math.random()*words.length)],time:now()});
+    setTimeout(autoReply,1500);
+  }
+  function onFile(e){
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      document.getElementById('previewImg').src = r.result;
+      document.getElementById('previewName').textContent = f.name;
+      document.getElementById('preview').style.display = 'flex';
+    };
+    r.readAsDataURL(f);
+  }
+  function clearPreview(){
+    document.getElementById('preview').style.display='none';
+    document.getElementById('fileIn').value='';
+  }
+
+  const EMO = '😀 😂 🥹 😍 🤩 😎 🥳 🤯 🥶 🔥 ✨ ❤️ 💜 💛 💚 🙌 👏 🙏 ✈️ 🗺️ 📍 🏔️ 🏖️ 🌋 🗽 🗼 🍜 🍕 🥐 🍻 🎉 🏆'.split(' ');
+  function toggleEmoji(){
+    const el = document.getElementById('emojis');
+    if(!el.children.length){
+      el.innerHTML = EMO.map(e=>`<span onclick="insertEmoji('${e}')">${e}</span>`).join('');
+    }
+    el.classList.toggle('on');
+  }
+  function insertEmoji(e){
+    const inp = document.getElementById('msgIn');
+    inp.value += e; inp.focus();
+  }
+
+  renderConvos(); renderMembers(); renderStream();
+</script>
+</body>
+</html>

@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claimr — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --orange: #FF5C1A;
+    --teal: #00C9A7;
+    --dark: #080C0B;
+    --dark2: #0C1110;
+    --surface: #111714;
+    --card: #141C19;
+    --card2: #192019;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --muted: rgba(255,255,255,0.42);
+    --sidebar-w: 240px;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--dark);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: -60px;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(0,201,167,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .logo-dot {
+    width: 9px; height: 9px;
+    background: var(--orange);
+    border-radius: 50%;
+    animation: pulse 2.5s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
+  }
+
+  .nav-section-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.22);
+    padding: 16px 24px 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 400;
+    border-radius: 0;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .nav-item.active {
+    color: #fff;
+    background: rgba(0,201,167,0.09);
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 20px;
+    background: var(--teal);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .nav-icon {
+    width: 18px;
+    font-size: 1rem;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: rgba(255,92,26,0.2);
+    color: var(--orange);
+    font-size: 0.65rem;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+
+  .sidebar-spacer { flex: 1; }
+
+  .sidebar-user {
+    padding: 18px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), var(--teal));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 0.85rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-rank { font-size: 0.7rem; color: var(--teal); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    background: var(--dark);
+  }
+
+  /* city photo header bg */
+  .main-header-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 420px;
+    background:
+      linear-gradient(to bottom, rgba(8,12,11,0.4) 0%, rgba(8,12,11,0.7) 60%, rgba(8,12,11,1) 100%),
+      url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1400&q=80&auto=format&fit=crop') center 40%/cover no-repeat;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .main-inner {
+    position: relative;
+    z-index: 1;
+    padding: 0 40px 80px;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0 32px;
+  }
+
+  .topbar-greeting {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .topbar-greeting span { color: var(--teal); }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--muted);
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .icon-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  /* ── STAT CARDS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: rgba(20, 28, 25, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-value.teal { color: var(--teal); }
+  .stat-value.orange { color: var(--orange); }
+
+  .stat-change {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .stat-change .up { color: var(--teal); }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ── MAP CARD ── */
+  .map-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+  }
+
+  .card-action {
+    font-size: 0.78rem;
+    color: var(--teal);
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .card-action:hover { opacity: 0.7; }
+
+  /* SVG world map */
+  .map-body {
+    padding: 28px 24px;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 30% 50%, rgba(0,201,167,0.05) 0%, transparent 55%),
+      radial-gradient(ellipse at 70% 50%, rgba(255,92,26,0.04) 0%, transparent 55%);
+  }
+
+  .world-map-svg {
+    width: 100%;
+    height: 220px;
+  }
+
+  .map-pins {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 0 0 4px;
+  }
+
+  .pin-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .pin-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+
+  /* ── RIGHT COLUMN ── */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ── NOW PLAYING ── */
+  .now-playing {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .now-playing-art {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #e86896 0%, #9B59B6 50%, #a855f7 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+  }
+
+  .now-playing-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20,28,25,0.8) 0%, transparent 50%);
+  }
+
+  .np-city-badge {
+    position: absolute;
+    bottom: 14px; left: 16px;
+    z-index: 1;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.8);
+  }
+
+  .np-body { padding: 16px 20px; }
+
+  .np-track { font-weight: 500; font-size: 0.95rem; margin-bottom: 3px; }
+  .np-artist { font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; }
+
+  .np-progress {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .np-progress-fill {
+    height: 100%;
+    width: 38%;
+    background: linear-gradient(90deg, var(--teal), var(--orange));
+    border-radius: 100px;
+    animation: play 20s linear infinite;
+  }
+
+  @keyframes play {
+    from { width: 38%; }
+    to { width: 98%; }
+  }
+
+  .np-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .np-time { font-size: 0.7rem; color: rgba(255,255,255,0.3); }
+
+  .np-buttons {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .np-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 0;
+  }
+
+  .np-btn:hover { color: #fff; }
+
+  .np-btn.play {
+    width: 34px; height: 34px;
+    background: var(--orange);
+    border-radius: 50%;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+
+  .np-btn.play:hover { background: #ff7a45; }
+
+  /* ── RECENT ACTIVITY ── */
+  .activity-list { padding: 0 0 8px; }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item:hover { background: rgba(255,255,255,0.02); }
+
+  .activity-emoji {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .activity-text { flex: 1; min-width: 0; }
+  .activity-title { font-size: 0.85rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .activity-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+  .activity-time {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.22);
+    flex-shrink: 0;
+  }
+
+  /* ── TROPHIES PREVIEW ── */
+  .trophy-row {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .trophy-row::-webkit-scrollbar { display: none; }
+
+  .trophy-item {
+    flex-shrink: 0;
+    width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .trophy-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    transition: all 0.2s;
+  }
+
+  .trophy-icon.earned {
+    background: rgba(0,201,167,0.1);
+    border-color: rgba(0,201,167,0.25);
+  }
+
+  .trophy-item:hover .trophy-icon { transform: translateY(-3px); }
+
+  .trophy-name {
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .trophy-name.earned { color: var(--teal); }
+
+  /* ── BOTTOM GRID ── */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  /* ── SQUAD CARD ── */
+  .squad-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+
+  .squad-item:last-child { border-bottom: none; }
+  .squad-item:hover { background: rgba(255,255,255,0.02); }
+
+  .squad-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .squad-name { font-size: 0.85rem; font-weight: 400; }
+  .squad-cities { font-size: 0.72rem; color: var(--muted); }
+
+  .squad-flag {
+    margin-left: auto;
+    font-size: 1.1rem;
+  }
+
+  /* ── STORIES ── */
+  .stories-scroll {
+    display: flex;
+    gap: 10px;
+    padding: 16px 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .stories-scroll::-webkit-scrollbar { display: none; }
+
+  .story-card {
+    flex-shrink: 0;
+    width: 110px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .story-card:hover { transform: translateY(-3px); border-color: var(--border2); }
+
+  .story-img {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    display: block;
+    background: #1a2320;
+  }
+
+  .story-img-placeholder {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+  }
+
+  .story-footer {
+    background: var(--card2);
+    padding: 7px 9px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* page tabs */
+  .page-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+
+  .page-tab {
+    padding: 7px 18px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .page-tab.active {
+    background: rgba(0,201,167,0.12);
+    border-color: rgba(0,201,167,0.3);
+    color: var(--teal);
+  }
+
+  .page-tab:hover:not(.active) {
+    border-color: var(--border2);
+    color: #fff;
+  }
+
+  @media (max-width: 1100px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .main-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="{% url "dashboard" %}" class="sidebar-logo">
+    <div class="logo-dot"></div>
+    claimr
+  </a>
+
+
+  <p class="nav-section-label">Explore</p>
+  <a href="{% url "dashboard" %}" class="nav-item active" onclick="setActive(this); return true;">
+    <span class="nav-icon">🏠</span> Dashboard
+  </a>
+  <a href="{% url "home-maps" %}" class="nav-item" onclick="setActive(this); return true;">
+    <span class="nav-icon">🗺️</span> Map
+  </a>
+  <a href="{% url "home-trophies" %}" class="nav-item" onclick="setActive(this); return true;">
+    <span class="nav-icon">🏆</span> Trophies
+    <span class="nav-badge">3 new</span>
+  </a>
+  <a href="{% url "home-stories" %}" class="nav-item" onclick="setActive(this); return true;">
+    <span class="nav-icon">📖</span> Stories
+  </a>
+
+
+  <p class="nav-section-label">Social</p>
+  <a href="{% url "home-chat" %}" class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">👥</span> Squad
+  </a>
+  
+
+  <p class="nav-section-label">Sounds</p>
+  <a href="{% url "home-music" %}" class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">🎵</span> Music
+  </a>
+  <a href="{% url "home-music" %}" class="nav-item" onclick="setActive(this)">
+    <span class="nav-icon">🌍</span> Local Beats
+  </a>
+
+  <div class="sidebar-spacer"></div>
+
+  <div class="sidebar-user">
+<div class="avatar">{{ request.user.username|slice:"0:2"|upper }}</div>
+    <div class="user-info">
+      <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+      <div class="user-rank">✦ Globetrotter</div>
+    </div>
+  </div>
+</aside>
+
+
+<!-- MAIN -->
+<main class="main">
+  <div class="main-header-bg"></div>
+
+  <div class="main-inner">
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div>
+        <div class="topbar-greeting">Good evening, <span>{{ request.user.get_full_name|default:request.user.username }}</span> ✦</div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">Your next claim is waiting</div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="icon-btn" title="Search">🔍</div>
+        <div class="icon-btn" title="Notifications" style="position:relative;">
+          🔔
+          <span style="position:absolute;top:6px;right:7px;width:6px;height:6px;background:var(--orange);border-radius:50%;border:1.5px solid var(--dark);"></span>
+        </div>
+        <div class="icon-btn" title="Settings">⚙️</div>
+        <div class="avatar" style="width:38px;height:38px;font-size:0.72rem;border-radius:10px;cursor:pointer;">{{ request.user.username|slice:"0:2"|upper }}</div>
+
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="page-tabs">
+      <button class="page-tab active">Overview</button>
+      <button class="page-tab" onclick="this.parentElement.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('active')); this.classList.add('active')">This week</button>
+      <button class="page-tab" onclick="this.parentElement.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('active')); this.classList.add('active')">All time</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Cities Claimed</div>
+        <div class="stat-value teal">84</div>
+        <div class="stat-change"><span class="up">↑ 3</span> this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Regions Unlocked</div>
+        <div class="stat-value">27</div>
+        <div class="stat-change"><span class="up">↑ 1</span> this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trophies Earned</div>
+        <div class="stat-value orange">18</div>
+        <div class="stat-change"><span class="up">↑ 3</span> new unlocked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tracks Discovered</div>
+        <div class="stat-value">312</div>
+        <div class="stat-change">Lossless ready</div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+      <!-- LEFT: MAP + ACTIVITY -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+
+        <!-- MAP CARD -->
+        <div class="map-card">
+          <div class="card-header">
+            <span class="card-title">Your World Map</span>
+            <a class="card-action" href="{% url "home-maps" %}">Open full map →</a>
+          </div>
+          <div class="map-body">
+            <!-- Simplified SVG world map with highlighted dots -->
+            <svg class="world-map-svg" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00C9A7" stop-opacity="0.6"/>
+                  <stop offset="100%" stop-color="#00C9A7" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FF5C1A" stop-opacity="0.5"/>
+                  <stop offset="100%" stop-color="#FF5C1A" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <!-- Grid lines -->
+              <line x1="0" y1="120" x2="800" y2="120" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              <line x1="0" y1="180" x2="800" y2="180" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              <line x1="0" y1="240" x2="800" y2="240" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              <line x1="200" y1="0" x2="200" y2="360" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              <line x1="400" y1="0" x2="400" y2="360" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              <line x1="600" y1="0" x2="600" y2="360" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+
+              <!-- Continent blobs (simplified) -->
+              <!-- North America -->
+              <path d="M 60 60 Q 80 40 140 50 Q 190 45 220 70 Q 240 90 230 140 Q 220 170 200 190 Q 180 200 160 195 Q 130 185 110 170 Q 80 150 65 120 Q 50 95 60 60 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+              <!-- Central America -->
+              <path d="M 160 195 Q 175 205 185 230 Q 170 235 158 220 Q 150 210 160 195 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+              <!-- South America -->
+              <path d="M 170 240 Q 200 225 240 235 Q 270 250 275 290 Q 270 330 250 345 Q 225 355 200 345 Q 175 330 165 300 Q 155 270 170 240 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+              <!-- Europe -->
+              <path d="M 370 55 Q 395 45 420 50 Q 445 55 450 75 Q 455 95 435 105 Q 415 115 390 108 Q 365 100 360 80 Q 355 65 370 55 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+              <!-- Africa -->
+              <path d="M 380 115 Q 410 108 440 118 Q 465 130 470 165 Q 475 205 460 240 Q 440 270 415 275 Q 385 270 368 245 Q 350 215 352 180 Q 354 145 380 115 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+              <!-- Asia -->
+              <path d="M 460 45 Q 510 35 580 40 Q 640 45 670 65 Q 695 85 700 115 Q 705 145 685 165 Q 655 180 620 175 Q 580 170 545 155 Q 510 140 490 115 Q 465 85 460 45 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+              <!-- Australia -->
+              <path d="M 600 220 Q 640 210 680 220 Q 710 235 715 265 Q 710 295 685 305 Q 655 310 625 300 Q 595 285 590 255 Q 585 232 600 220 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+
+              <!-- Connection lines (travel routes) -->
+              <path d="M 421 72 Q 410 130 413 200" stroke="rgba(0,201,167,0.15)" stroke-width="1" fill="none" stroke-dasharray="3,4"/>
+              <path d="M 413 200 Q 450 230 470 200" stroke="rgba(0,201,167,0.15)" stroke-width="1" fill="none" stroke-dasharray="3,4"/>
+              <path d="M 617 105 Q 580 150 413 200" stroke="rgba(255,92,26,0.12)" stroke-width="1" fill="none" stroke-dasharray="3,4"/>
+
+              <!-- Glow rings on visited cities -->
+              <circle cx="413" cy="200" r="22" fill="url(#glow1)"/>
+              <circle cx="421" cy="72" r="16" fill="url(#glow2)"/>
+              <circle cx="617" cy="105" r="14" fill="url(#glow2)"/>
+
+              <!-- City dots - visited (teal) -->
+              <circle cx="413" cy="200" r="5" fill="#00C9A7"/><!-- Nairobi -->
+              <circle cx="421" cy="72" r="4" fill="#FF5C1A"/><!-- Lisbon -->
+              <circle cx="617" cy="105" r="4" fill="#FF5C1A"/><!-- Tokyo -->
+              <circle cx="430" cy="78" r="3" fill="#00C9A7"/><!-- Madrid -->
+              <circle cx="445" cy="68" r="3" fill="#00C9A7"/><!-- Paris -->
+              <circle cx="406" cy="240" r="3" fill="#00C9A7"/><!-- Cape Town -->
+              <circle cx="393" cy="158" r="3" fill="#00C9A7"/><!-- Lagos -->
+              <circle cx="565" cy="120" r="3" fill="#00C9A7"/><!-- Dubai -->
+              <circle cx="220" cy="90" r="3" fill="#00C9A7"/><!-- NYC -->
+              <circle cx="175" cy="270" r="3" fill="#00C9A7"/><!-- São Paulo -->
+
+              <!-- Pulse animation on current city -->
+              <circle cx="413" cy="200" r="8" fill="none" stroke="#00C9A7" stroke-width="1.5" opacity="0.6">
+                <animate attributeName="r" from="8" to="18" dur="2s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/>
+              </circle>
+
+              <!-- City labels -->
+              <text x="418" y="213" fill="rgba(0,201,167,0.9)" font-size="8" font-family="DM Sans, sans-serif">Nairobi</text>
+              <text x="426" y="66" fill="rgba(255,92,26,0.9)" font-size="8" font-family="DM Sans, sans-serif">Lisbon</text>
+              <text x="622" y="99" fill="rgba(255,92,26,0.9)" font-size="8" font-family="DM Sans, sans-serif">Tokyo</text>
+            </svg>
+
+            <div class="map-pins">
+              <div class="pin-chip"><div class="pin-dot"></div>Nairobi, KE</div>
+              <div class="pin-chip"><div class="pin-dot" style="background:var(--orange)"></div>Lisbon, PT</div>
+              <div class="pin-chip"><div class="pin-dot" style="background:var(--orange)"></div>Tokyo, JP</div>
+              <div class="pin-chip"><div class="pin-dot"></div>Cape Town, ZA</div>
+              <div class="pin-chip"><div class="pin-dot"></div>Lagos, NG</div>
+              <div class="pin-chip" style="color:rgba(255,255,255,0.2); border-style:dashed;">+79 more</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="map-card">
+          <div class="card-header">
+            <span class="card-title">Recent Activity</span>
+            <a class="card-action" href="#">View all</a>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-emoji">📍</div>
+              <div class="activity-text">
+                <div class="activity-title">Claimed Mombasa, Kenya</div>
+                <div class="activity-sub">Added to East Africa · Coast Region</div>
+              </div>
+              <div class="activity-time">2h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-emoji">🏆</div>
+              <div class="activity-text">
+                <div class="activity-title">Trophy unlocked: African Wanderer</div>
+                <div class="activity-sub">Visited 10 cities across Africa</div>
+              </div>
+              <div class="activity-time">2h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-emoji">🎵</div>
+              <div class="activity-text">
+                <div class="activity-title">New regional playlist · East Africa</div>
+                <div class="activity-sub">14 tracks · Benga, Afrobeats, Bongo</div>
+              </div>
+              <div class="activity-time">2h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-emoji">📖</div>
+              <div class="activity-text">
+                <div class="activity-title">Story created: Lisbon, October 2025</div>
+                <div class="activity-sub">12 photos · 3 tracks · 1 note</div>
+              </div>
+              <div class="activity-time">3d ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-emoji">👥</div>
+              <div class="activity-text">
+                <div class="activity-title">Tariq visited Cape Town, ZA</div>
+                <div class="activity-sub">Your squad is exploring Southern Africa</div>
+              </div>
+              <div class="activity-time">5d ago</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-col">
+
+        <!-- NOW PLAYING -->
+        <div class="now-playing">
+          <div class="now-playing-art">
+            🎵
+            <div class="np-city-badge">📍 Nairobi, KE</div>
+          </div>
+          <div class="np-body">
+            <div class="np-track">Baba Yetu (Live)</div>
+            <div class="np-artist">Sauti Sol · East Africa Playlist</div>
+            <div class="np-progress"><div class="np-progress-fill"></div></div>
+            <div class="np-controls">
+              <span class="np-time">1:24</span>
+              <div class="np-buttons">
+                <button class="np-btn">⏮</button>
+                <button class="np-btn play">▶</button>
+                <button class="np-btn">⏭</button>
+              </div>
+              <span class="np-time">3:58</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TROPHIES -->
+        <div class="map-card">
+          <div class="card-header">
+            <span class="card-title">Trophies</span>
+            <a class="card-action" href="{% url "home-trophies" %}">See all 18 →</a>
+          </div>
+          <div class="trophy-row">
+            <div class="trophy-item">
+              <div class="trophy-icon earned">🌍</div>
+              <div class="trophy-name earned">Continent</div>
+            </div>
+            <div class="trophy-item">
+              <div class="trophy-icon earned">🏔️</div>
+              <div class="trophy-name earned">Altitude</div>
+            </div>
+            <div class="trophy-item">
+              <div class="trophy-icon earned">🌊</div>
+              <div class="trophy-name earned">Coastal</div>
+            </div>
+            <div class="trophy-item">
+              <div class="trophy-icon earned">🎵</div>
+              <div class="trophy-name earned">Music</div>
+            </div>
+            <div class="trophy-item">
+              <div class="trophy-icon" style="opacity:0.35">❄️</div>
+              <div class="trophy-name">Arctic</div>
+            </div>
+            <div class="trophy-item">
+              <div class="trophy-icon" style="opacity:0.35">🗼</div>
+              <div class="trophy-name">Capital</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SQUAD -->
+        <div class="map-card">
+          <div class="card-header">
+            <span class="card-title">Squad</span>
+            <a class="card-action" href="{% url "home-chat" %}">Message</a>
+          </div>
+          <div style="padding: 4px 0 4px;">
+            <div class="squad-item">
+              <div class="squad-avatar" style="background:linear-gradient(135deg,#e86896,#9B59B6)">TR</div>
+              <div>
+                <div class="squad-name">Tariq R.</div>
+                <div class="squad-cities">62 cities</div>
+              </div>
+              <div class="squad-flag">🇿🇦</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-avatar" style="background:linear-gradient(135deg,#3B82F6,#06B6D4)">ZN</div>
+              <div>
+                <div class="squad-name">Zainab N.</div>
+                <div class="squad-cities">105 cities</div>
+              </div>
+              <div class="squad-flag">🇲🇦</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-avatar" style="background:linear-gradient(135deg,#10B981,#065F46)">OA</div>
+              <div>
+                <div class="squad-name">Olu A.</div>
+                <div class="squad-cities">48 cities</div>
+              </div>
+              <div class="squad-flag">🇳🇬</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STORIES PREVIEW -->
+        <div class="map-card">
+          <div class="card-header">
+            <span class="card-title">Recent Stories</span>
+            <a class="card-action" href="{% url "home-stories" %}">All stories →</a>
+          </div>
+          <div class="stories-scroll">
+            <div class="story-card">
+              <div class="story-img-placeholder" style="background:linear-gradient(135deg,#1a2e3b,#0c4a6e)">🌊</div>
+              <div class="story-footer">Lisbon '25</div>
+            </div>
+            <div class="story-card">
+              <div class="story-img-placeholder" style="background:linear-gradient(135deg,#1c2412,#365314)">🌿</div>
+              <div class="story-footer">Nairobi</div>
+            </div>
+            <div class="story-card">
+              <div class="story-img-placeholder" style="background:linear-gradient(135deg,#2d1b4e,#4c1d95)">🏯</div>
+              <div class="story-footer">Tokyo '24</div>
+            </div>
+            <div class="story-card">
+              <div class="story-img-placeholder" style="background:linear-gradient(135deg,#3b1f0f,#7c2d12)">🌅</div>
+              <div class="story-footer">Lagos</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  function setActive(el) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+  document.querySelectorAll('.page-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

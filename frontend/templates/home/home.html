@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Claimr — Tour the world. Plant your flag.</title>
+<meta name="description" content="A gamified reality-travel adventure. Claim regions, win trophies, chat with your crew, and share stories from the road." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1530;
+    --paper:#fff8ee;
+    --paper-2:#ffe9cf;
+    --coral:#ff4d5e;
+    --coral-deep:#e0263a;
+    --sun:#ffd23f;
+    --mint:#3cd9a0;
+    --sky:#5ac8ff;
+    --grape:#7b5cff;
+    --shadow: 0 18px 40px -18px rgba(14,21,48,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Inter",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 90% -10%, #ffd5dc 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, #ffe0a8 0%, transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, #cfeaff 0%, transparent 60%),
+      var(--paper);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.02em;line-height:.95;font-weight:800}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1240px;margin:0 auto;padding:0 28px}
+
+  /* NAV */
+  nav{
+    position:sticky;top:16px;z-index:50;
+  }
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    background:rgba(255,255,255,.7);backdrop-filter:blur(14px);
+    border:1px solid rgba(14,21,48,.08);
+    border-radius:999px;padding:10px 14px 10px 22px;
+    box-shadow:var(--shadow);
+    max-width:1240px;margin:16px auto 0;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+  .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--coral),var(--sun));display:grid;place-items:center;color:#fff;transform:rotate(-6deg);box-shadow:0 6px 16px rgba(255,77,94,.45)}
+  .nav-links{display:flex;gap:28px;font-weight:500;font-size:14.5px}
+  .nav-links a{opacity:.75;transition:opacity .2s}
+  .nav-links a:hover{opacity:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;padding:11px 18px;border-radius:999px;border:none;cursor:pointer;transition:transform .15s ease, box-shadow .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--ink);color:#fff;box-shadow:0 10px 22px -10px rgba(14,21,48,.6)}
+  .btn-coral{background:var(--coral);color:#fff;box-shadow:0 12px 24px -8px rgba(255,77,94,.6)}
+  .btn-ghost{background:transparent;color:var(--ink)}
+  @media(max-width:780px){.nav-links{display:none}}
+
+  /* HERO */
+  .hero{position:relative;padding:64px 0 40px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+  @media(max-width:980px){.hero-grid{grid-template-columns:1fr}}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(14,21,48,.1);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:var(--shadow)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,77,94,.18)}
+  h1.title{font-size:clamp(48px,7.5vw,96px);margin:22px 0 18px}
+  .title .pop{display:inline-block;background:var(--coral);color:#fff;padding:0 14px;border-radius:16px;transform:rotate(-2deg);box-shadow:0 14px 30px -10px rgba(255,77,94,.55)}
+  .title .underline{position:relative;display:inline-block}
+  .title .underline svg{position:absolute;left:0;right:0;bottom:-12px;width:100%}
+  .lede{font-size:19px;line-height:1.55;max-width:540px;color:#374063;margin-bottom:28px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .meta-row{display:flex;gap:22px;margin-top:34px;flex-wrap:wrap}
+  .meta{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#4a557a}
+  .meta strong{font-family:"Bricolage Grotesque";font-size:22px;color:var(--ink);font-weight:800}
+
+  .hero-art{position:relative}
+  .hero-card{
+    position:relative;border-radius:32px;overflow:hidden;
+    box-shadow:0 40px 80px -30px rgba(14,21,48,.45);
+    border:6px solid #fff;
+    transform:rotate(1.5deg);
+    aspect-ratio: 4/3;
+    background:#000;
+  }
+  .hero-card img{width:100%;height:100%;object-fit:cover;display:block}
+  .badge{
+    position:absolute;background:#fff;border-radius:18px;padding:12px 14px;
+    box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;font-weight:600;font-size:13.5px;
+    border:1px solid rgba(14,21,48,.06);
+  }
+  .badge .ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:18px}
+  .badge.b1{top:-22px;left:-26px;transform:rotate(-6deg)}
+  .badge.b1 .ico{background:var(--coral)}
+  .badge.b2{bottom:-18px;right:-10px;transform:rotate(4deg)}
+  .badge.b2 .ico{background:var(--mint)}
+  .badge.b3{top:35%;right:-40px;transform:rotate(8deg)}
+  .badge.b3 .ico{background:var(--grape)}
+  @media(max-width:980px){.badge.b3{display:none}}
+
+  /* AVATARS row */
+  .crew{display:flex;align-items:center;gap:14px;margin-top:30px}
+  .avs{display:flex}
+  .avs span{width:38px;height:38px;border-radius:50%;border:3px solid #fff;margin-left:-10px;background-size:cover;background-position:center;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .avs span:nth-child(1){background:linear-gradient(135deg,#ff8a5b,#ff4d5e);margin-left:0}
+  .avs span:nth-child(2){background:linear-gradient(135deg,#5ac8ff,#7b5cff)}
+  .avs span:nth-child(3){background:linear-gradient(135deg,#3cd9a0,#5ac8ff)}
+  .avs span:nth-child(4){background:linear-gradient(135deg,#ffd23f,#ff8a5b)}
+
+  /* FEATURES */
+  section.features{padding:120px 0 40px;position:relative}
+  .section-head{text-align:center;max-width:760px;margin:0 auto 60px}
+  .section-head h2{font-size:clamp(38px,5vw,64px);margin:14px 0}
+  .section-head p{font-size:17px;color:#4a557a;line-height:1.6}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:900px){.grid-3{grid-template-columns:1fr}}
+  .card{
+    background:#fff;border-radius:28px;padding:28px;
+    border:1px solid rgba(14,21,48,.07);
+    box-shadow:0 20px 40px -28px rgba(14,21,48,.3);
+    transition:transform .25s ease, box-shadow .25s;
+    position:relative;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-6px);box-shadow:0 30px 50px -25px rgba(14,21,48,.35)}
+  .card .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:26px;color:#fff;margin-bottom:18px}
+  .card h3{font-size:24px;margin:0 0 8px}
+  .card p{color:#4a557a;font-size:15px;line-height:1.55;margin:0}
+  .card.c1 .ic{background:linear-gradient(135deg,var(--coral),#ff8a5b)}
+  .card.c2 .ic{background:linear-gradient(135deg,var(--sun),#ff8a5b)}
+  .card.c3 .ic{background:linear-gradient(135deg,var(--mint),var(--sky))}
+  .card.c4 .ic{background:linear-gradient(135deg,var(--grape),var(--sky))}
+  .card.c5 .ic{background:linear-gradient(135deg,var(--sky),var(--mint))}
+  .card.c6 .ic{background:linear-gradient(135deg,var(--coral),var(--grape))}
+
+  /* MAP SHOWCASE */
+  .showcase{padding:80px 0;position:relative}
+  .showcase-inner{
+    background:linear-gradient(135deg,#0e1530 0%, #1c2452 60%, #2b1d5a 100%);
+    border-radius:40px;padding:64px;color:#fff;position:relative;overflow:hidden;
+    box-shadow:0 40px 80px -30px rgba(14,21,48,.6);
+  }
+  .showcase-inner::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(600px 400px at 80% 20%, rgba(255,77,94,.35), transparent 60%),
+      radial-gradient(500px 400px at 10% 90%, rgba(60,217,160,.25), transparent 60%);
+    pointer-events:none;
+  }
+  .showcase-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:50px;align-items:center;position:relative}
+  @media(max-width:900px){.showcase-grid{grid-template-columns:1fr}.showcase-inner{padding:36px}}
+  .showcase h2{font-size:clamp(36px,4.8vw,58px);margin:0 0 18px}
+  .showcase p{color:#cfd5f0;font-size:17px;line-height:1.6;max-width:480px;margin:0 0 28px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:30px}
+  .legend div{display:flex;align-items:center;gap:8px;font-size:14px;color:#e9edff}
+  .swatch{width:14px;height:14px;border-radius:4px}
+  .map-frame{border-radius:24px;overflow:hidden;border:4px solid rgba(255,255,255,.1);aspect-ratio:1/1;background:#000}
+  .map-frame img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* TROPHIES */
+  .trophies{padding:100px 0}
+  .trophy-rail{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:50px}
+  @media(max-width:900px){.trophy-rail{grid-template-columns:repeat(2,1fr)}}
+  .trophy{
+    background:#fff;border-radius:22px;padding:22px;text-align:center;
+    border:1px solid rgba(14,21,48,.08);box-shadow:var(--shadow);
+    transition:transform .25s;
+  }
+  .trophy:hover{transform:translateY(-6px) rotate(-1deg)}
+  .trophy .medal{
+    width:72px;height:72px;border-radius:50%;margin:6px auto 14px;
+    display:grid;place-items:center;font-size:36px;color:#fff;
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.15), 0 10px 24px -8px rgba(0,0,0,.35);
+  }
+  .trophy .region{font-family:"Bricolage Grotesque";font-weight:800;font-size:18px;margin:0 0 4px}
+  .trophy .rarity{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#7a85a8;font-weight:600}
+  .m1{background:linear-gradient(135deg,#ffd23f,#ff8a5b)}
+  .m2{background:linear-gradient(135deg,#5ac8ff,#7b5cff)}
+  .m3{background:linear-gradient(135deg,#3cd9a0,#5ac8ff)}
+  .m4{background:linear-gradient(135deg,#ff4d5e,#7b5cff)}
+
+  /* CTA */
+  .cta{padding:80px 0 120px}
+  .cta-card{
+    background:linear-gradient(135deg,var(--coral) 0%, #ff8a5b 50%, var(--sun) 100%);
+    border-radius:40px;padding:80px 60px;text-align:center;color:#fff;
+    position:relative;overflow:hidden;
+    box-shadow:0 40px 80px -30px rgba(255,77,94,.55);
+  }
+  .cta-card::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(600px 300px at 50% 120%, rgba(255,255,255,.3),transparent 60%);
+    pointer-events:none;
+  }
+  .cta-card h2{font-size:clamp(40px,5.5vw,72px);margin:0 0 14px;position:relative}
+  .cta-card p{font-size:18px;opacity:.95;margin:0 0 32px;position:relative}
+  .cta-card .btn-coral{background:#fff;color:var(--coral);box-shadow:0 14px 30px -8px rgba(0,0,0,.25)}
+
+  /* FOOTER */
+  footer{padding:40px 0 60px;color:#7a85a8;font-size:14px}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+
+  /* float anim */
+  @keyframes float { 0%,100%{transform:translateY(0) rotate(var(--r,0))} 50%{transform:translateY(-10px) rotate(var(--r,0))} }
+  .badge{animation:float 5s ease-in-out infinite}
+  .badge.b1{--r:-6deg}
+  .badge.b2{--r:4deg;animation-delay:.8s}
+  .badge.b3{--r:8deg;animation-delay:1.6s}
+
+  /* Decorative blobs */
+  .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:-1}
+  .blob.b-a{width:380px;height:380px;background:#ffb5c0;top:300px;left:-120px}
+  .blob.b-b{width:340px;height:340px;background:#ffe0a8;top:700px;right:-100px}
+</style>
+</head>
+<body>
+
+<div class="blob b-a"></div>
+<div class="blob b-b"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4l8 4 8-4v14l-8 4z"/></svg>
+      </div>
+      Claimr
+    </div>
+
+    <div style="display:flex;gap:8px">
+<button class="btn btn-ghost"><a href="{% url "login" %}">Sign in</a></button>
+<button class="btn btn-ghost"><a href="{% url "home-signup" %}">Sign up</a></button>
+<a href="https://play.google.com/store/apps/details?id=claimr.app" target="_blank" rel="noopener">Get the app</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> Now claiming planet Earth.#Go Outside</span>
+      <h1 class="title">
+        Tour the world.<br>
+        <span class="underline">Plant
+          <svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 8 C 60 -4, 140 14, 198 4" stroke="#ffd23f" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+        </span>
+        your <span class="pop">flag.</span>
+      </h1>
+      <p class="lede">Claimr turns real travel into a game. Visit a place, claim the region, drop your avatar with an emote, and battle your crew for the most epic map on Earth.</p>
+      <div class="cta-row">
+<button class="btn btn-coral"><a href="{% url "home-signup" %}">Start your adventure →</a></button>
+        <button class="btn btn-ghost"><a href="#">▶ Watch the trailer</a></button>
+      </div>
+      <div class="crew">
+        <div class="avs"><span></span><span></span><span></span><span></span></div>
+        <div style="font-size:14px;color:#4a557a"><strong style="color:var(--ink)">2.4M+ explorers</strong> already on the map</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta"><strong>184</strong> countries</div>
+        <div class="meta"><strong>12K+</strong> regions</div>
+        <div class="meta"><strong>E2E</strong> encrypted crew chat</div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="badge b1">
+        <div class="ico">🏆</div>
+        <div>+1 Trophy<br><span style="font-weight:400;color:#7a85a8;font-size:12px">Kyoto, Japan</span></div>
+      </div>
+      <div class="badge b2">
+        <div class="ico">🚩</div>
+<div>Region claimed!<br><span style="font-weight:400;color:#7a85a8;font-size:12px">{{ request.user.username|default:"you" }} claimed a spot</span></div>
+      </div>
+      <div class="badge b3">
+        <div class="ico">💬</div>
+        <div>Crew chat<br><span style="font-weight:400;color:#7a85a8;font-size:12px">End-to-end encrypted</span></div>
+      </div>
+      <div class="hero-card">
+        <img src="/images/hero-landmarks.jpg" alt="Illustrated world map with landmarks" />
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot" style="background:var(--mint);box-shadow:0 0 0 4px rgba(60,217,160,.2)"></span> The gameplay</span>
+      <h2>Every step is a move on the board.</h2>
+      <p>Real-world travel meets multiplayer strategy. Six ways Claimr makes the planet your playground.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card c1">
+        <div class="ic">🚩</div>
+        <h3>Claim a region</h3>
+        <p>Set foot in a place and it turns red on the map — your avatar lands and busts out a victory emote for everyone to see.</p>
+      </div>
+      <div class="card c2">
+        <div class="ic">🏆</div>
+        <h3>Earn region trophies</h3>
+        <p>Every claim mints a one-of-one trophy stamped with the region's name. Build a shelf the gods would envy.</p>
+      </div>
+      <div class="card c3">
+        <div class="ic">🔒</div>
+        <h3>Crew chat, encrypted</h3>
+        <p>Plan heists with your travel squad in end-to-end encrypted group chats. Strategy stays in the family.</p>
+      </div>
+      <div class="card c4">
+        <div class="ic">📸</div>
+        <h3>Stories from the road</h3>
+        <p>Drop region-tagged stories only your crew can see. No algorithm, no strangers — just the people you love.</p>
+      </div>
+      <div class="card c5">
+        <div class="ic">⚔️</div>
+        <h3>Compete with friends</h3>
+        <p>Race siblings, parents, college roommates. Weekly leaderboards, season resets, and rivalry never gets old.</p>
+      </div>
+      <div class="card c6">
+        <div class="ic">🎭</div>
+        <h3>Avatar emotes</h3>
+        <p>Plant a flag, do a backflip, blow a kiss. Your avatar performs on the map every time you conquer somewhere new.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP SHOWCASE -->
+<section class="showcase" id="map">
+  <div class="container">
+    <div class="showcase-inner">
+      <div class="showcase-grid">
+        <div>
+          <span class="eyebrow" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"><span class="dot"></span> The living map</span>
+          <h2>Green is wild. Red is yours.</h2>
+          <p>Every tile of the planet exists on Claimr's living map. Untouched regions glow green. The moment you visit, the tile flips red — and your avatar moves in to celebrate.</p>
+          <div class="legend">
+            <div><span class="swatch" style="background:var(--mint)"></span> Unclaimed wilderness</div>
+            <div><span class="swatch" style="background:var(--coral)"></span> Claimed by you or crew</div>
+          </div>
+<button class="btn btn-coral"><a href="/home/maps">Explore the map →</a></button>
+        </div>
+        <div class="map-frame">
+          <img src="/images/map-preview.jpg" alt="Game map with claimed and unclaimed regions" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TROPHIES -->
+<section class="trophies" id="trophies">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot" style="background:var(--sun);box-shadow:0 0 0 4px rgba(255,210,63,.25)"></span> The shelf</span>
+      <h2>One trophy per region. Forever yours.</h2>
+      <p>Each trophy is stamped with the region you conquered and the date you got there first. Common neighborhoods, legendary mountaintops — collect them all.</p>
+    </div>
+    <div class="trophy-rail">
+      <div class="trophy"><div class="medal m1">🏔️</div><div class="region">Mt. Kilimanjaro</div><div class="rarity">Legendary</div></div>
+      <div class="trophy"><div class="medal m2">🗼</div><div class="region">Tokyo, Shibuya</div><div class="rarity">Epic</div></div>
+      <div class="trophy"><div class="medal m3">🏝️</div><div class="region">Santorini</div><div class="rarity">Rare</div></div>
+      <div class="trophy"><div class="medal m4">🌋</div><div class="region">Reykjavik</div><div class="rarity">Mythic</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CREW CTA -->
+<section class="cta" id="crew">
+  <div class="container">
+    <div class="cta-card">
+      <h2>Your crew is<br>already on the map.</h2>
+      <p>Stop scrolling other people's vacations. Go get your own.</p>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;position:relative">
+<a href="https://apps.apple.com/us/app/claimr.app" target="_blank" rel="noopener">📱 Download for iOS</a>
+        <button class="btn btn-coral"><a href="https://play.google.com/store/apps/details?id=YOUR_APP_ID" target="_blank" rel="noopener">🤖 Download for Android</a></button      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot">
+    <div class="logo"><div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4l8 4 8-4v14l-8 4z"/></svg></div> Claimr</div>
+    <div>© 2026 Claimr. Go outside.</div>
+    <div style="display:flex;gap:18px">
+      <a href="{% url "privacy" %}">Privacy</a>
+      <a href="{% url "terms" %}">Terms</a>
+      <a href="{% url "contact" %}">Contact</a>
+    </div>
+
+  </div>
+</footer>
+
+</body>
+</html>

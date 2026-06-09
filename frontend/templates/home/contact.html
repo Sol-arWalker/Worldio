@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Contact — Claimr</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --bg:#0e0a1f;
+  --bg2:#160c2a;
+
+  --ink:#fff;
+  --mute:#b9b3d6;
+
+  --line:rgba(255,255,255,.10);
+
+  --coral:#ff4d5e;
+  --sun:#ffd23f;
+  --mint:#3cd9a0;
+  --sky:#5ac8ff;
+  --grape:#7b5cff;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:Inter,sans-serif;
+
+  background:
+  radial-gradient(900px 500px at 90% -10%, rgba(255,210,63,.15), transparent 60%),
+  radial-gradient(800px 600px at -10% 20%, rgba(123,92,255,.22), transparent 60%),
+  radial-gradient(700px 500px at 50% 110%, rgba(60,217,160,.15), transparent 60%),
+  linear-gradient(180deg,var(--bg),var(--bg2));
+
+  min-height:100vh;
+}
+
+.wrap{
+  max-width:1240px;
+  margin:auto;
+  padding:28px 22px 80px;
+}
+
+header.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  color:white;
+  text-decoration:none;
+
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:22px;
+  font-weight:800;
+}
+
+.logo .dot{
+  width:28px;
+  height:28px;
+  border-radius:9px;
+
+  background:
+  conic-gradient(
+  from 200deg,
+  var(--coral),
+  var(--sun),
+  var(--mint),
+  var(--sky),
+  var(--grape),
+  var(--coral)
+  );
+}
+
+nav a{
+  text-decoration:none;
+  color:var(--mute);
+  margin-left:18px;
+  font-weight:600;
+}
+
+nav a.active,
+nav a:hover{
+  color:white;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:1.2fr .9fr;
+  gap:24px;
+
+  padding:28px;
+
+  border-radius:24px;
+  border:1px solid var(--line);
+
+  background:
+  linear-gradient(
+  135deg,
+  rgba(255,210,63,.08),
+  rgba(123,92,255,.08)
+  );
+
+  margin-bottom:32px;
+}
+
+.kicker{
+  color:var(--sun);
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.18em;
+}
+
+h1{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:58px;
+  line-height:.95;
+  margin:10px 0;
+}
+
+h1 em{
+  font-style:normal;
+
+  background:
+  linear-gradient(
+  90deg,
+  var(--sun),
+  var(--coral),
+  var(--grape)
+  );
+
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.lede{
+  color:var(--mute);
+  line-height:1.7;
+}
+
+.stats{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.stat{
+  min-width:140px;
+  padding:14px;
+  border-radius:16px;
+
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line);
+}
+
+.stat b{
+  display:block;
+  font-size:26px;
+  font-family:'Bricolage Grotesque';
+}
+
+.stat span{
+  color:var(--mute);
+  font-size:12px;
+}
+
+.section-title{
+  margin:40px 0 18px;
+}
+
+.section-title h2{
+  margin:0;
+  font-family:'Bricolage Grotesque';
+  font-size:28px;
+}
+
+.section-title span{
+  color:var(--mute);
+}
+
+.card{
+  border-radius:22px;
+
+  border:1px solid var(--line);
+
+  background:
+  linear-gradient(
+  180deg,
+  rgba(255,255,255,.05),
+  rgba(255,255,255,.02)
+  );
+}
+
+.meta{
+  padding:24px;
+}
+
+.form{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.form input,
+.form textarea,
+.form select{
+  width:100%;
+  padding:16px;
+
+  border-radius:16px;
+
+  background:rgba(255,255,255,.04);
+
+  border:1px solid var(--line);
+
+  color:white;
+}
+
+.form textarea{
+  resize:vertical;
+}
+
+.submit-btn{
+  border:none;
+  border-radius:16px;
+
+  padding:16px;
+
+  cursor:pointer;
+
+  font-weight:800;
+
+  background:
+  linear-gradient(
+  135deg,
+  var(--sun),
+  var(--coral)
+  );
+
+  color:#1d102f;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+}
+
+.contact-card{
+  border-radius:22px;
+
+  border:1px solid var(--line);
+
+  background:
+  linear-gradient(
+  180deg,
+  rgba(255,255,255,.05),
+  rgba(255,255,255,.02)
+  );
+}
+
+.contact-card .meta{
+  padding:24px;
+}
+
+.contact-card h3{
+  margin-top:0;
+  font-family:'Bricolage Grotesque';
+}
+
+.contact-card p{
+  color:var(--mute);
+}
+
+.contact-card a{
+  color:var(--sun);
+  text-decoration:none;
+}
+
+.promise{
+  margin-top:40px;
+}
+
+.quote{
+  text-align:center;
+  margin-top:70px;
+  color:var(--mute);
+  font-style:italic;
+  font-size:20px;
+}
+
+.success{
+  display:none;
+  margin-top:14px;
+  padding:14px;
+  border-radius:14px;
+
+  background:rgba(60,217,160,.15);
+  border:1px solid rgba(60,217,160,.3);
+  color:#aef5d4;
+}
+
+@media(max-width:900px){
+
+.hero{
+  grid-template-columns:1fr;
+}
+
+.stats{
+  justify-content:flex-start;
+}
+
+.grid{
+  grid-template-columns:1fr;
+}
+
+h1{
+  font-size:42px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header class="top">
+
+<a href="/" class="logo">
+<span class="dot"></span>
+Claimr
+</a>
+
+<nav>
+<a href="/">Map</a>
+<a href="/stories">Stories</a>
+<a href="/trophies">Trophies</a>
+<a href="/feedback">Feedback</a>
+<a href="/contact" class="active">Contact</a>
+</nav>
+
+</header>
+
+<section class="hero">
+
+<div>
+
+<div class="kicker">
+✦ Contact Claimr
+</div>
+
+<h1>
+We're here to
+<br>
+<em>help.</em>
+</h1>
+
+<p class="lede">
+Questions, ideas, partnerships, bug reports, or security concerns —
+our team would love to hear from you.
+</p>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<b>&lt;24h</b>
+<span>Avg Response</span>
+</div>
+
+<div class="stat">
+<b>100%</b>
+<span>Security Priority</span>
+</div>
+
+<div class="stat">
+<b>Global</b>
+<span>Community</span>
+</div>
+
+</div>
+
+</section>
+
+<div class="section-title">
+<h2>Send Us a Message</h2>
+<span>We'll get back to you as soon as possible.</span>
+</div>
+
+<div class="card">
+<div class="meta">
+
+<form id="contactForm" class="form">
+
+<input type="text" placeholder="Your Name" required>
+
+<input type="email" placeholder="Email Address" required>
+
+<input type="text" placeholder="Subject" required>
+
+<select required>
+<option value="">Select Category</option>
+<option>General Support</option>
+<option>Bug Report</option>
+<option>Security Issue</option>
+<option>Partnership</option>
+<option>Press & Media</option>
+<option>Feedback & Suggestions</option>
+</select>
+
+<textarea rows="8" placeholder="Tell us how we can help..." required></textarea>
+
+<button class="submit-btn" type="submit">
+Send Message →
+</button>
+
+<div class="success" id="successBox">
+✓ Message received. We'll be in touch soon.
+</div>
+
+</form>
+
+</div>
+</div>
+
+<div class="section-title">
+<h2>Direct Contacts</h2>
+<span>Reach the right team quickly.</span>
+</div>
+
+<div class="grid">
+
+<div class="contact-card">
+<div class="meta">
+<h3>🛟 Support</h3>
+<p>Questions about your account or gameplay.</p>
+<p><a href="mailto:support@claimr.com">support@claimr.com</a></p>
+</div>
+</div>
+
+<div class="contact-card">
+<div class="meta">
+<h3>🔒 Security</h3>
+<p>Report vulnerabilities or security concerns.</p>
+<p><a href="mailto:security@claimr.com">security@claimr.com</a></p>
+</div>
+</div>
+
+<div class="contact-card">
+<div class="meta">
+<h3>🤝 Partnerships</h3>
+<p>Business opportunities and collaborations.</p>
+<p><a href="mailto:partners@claimr.com">partners@claimr.com</a></p>
+</div>
+</div>
+
+<div class="contact-card">
+<div class="meta">
+<h3>📰 Press & Media</h3>
+<p>Media inquiries and interview requests.</p>
+<p><a href="mailto:press@claimr.com">press@claimr.com</a></p>
+</div>
+</div>
+
+</div>
+
+<section class="hero promise">
+
+<div>
+
+<div class="kicker">
+🛡 Support Promise
+</div>
+
+<h1>
+Built on
+<em>trust.</em>
+</h1>
+
+<p class="lede">
+Every message is handled with professionalism,
+respect, and a commitment to user privacy.
+Security-related reports are treated as high priority.
+</p>
+
+</div>
+
+</section>
+
+<div class="quote">
+"Great adventures start with great conversations."
+</div>
+
+</div>
+
+<script>
+
+document
+.getElementById("contactForm")
+.addEventListener("submit", function(e){
+
+e.preventDefault();
+
+const success =
+document.getElementById("successBox");
+
+success.style.display = "block";
+
+this.reset();
+
+setTimeout(()=>{
+success.style.display = "none";
+},4000);
+
+});
+
+</script>
+
+</body>
+</html>
